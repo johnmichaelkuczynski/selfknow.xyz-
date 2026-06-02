@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { ArrowRight, Mic2 } from "lucide-react";
+import { kindLabel } from "@/lib/utils";
 
 export default function AttemptsList() {
   const { data: attempts, isLoading, error } = useListSpeakingAttempts({
@@ -36,10 +37,10 @@ export default function AttemptsList() {
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
         <h1 className="text-4xl font-serif font-bold text-foreground">
-          Your Recordings
+          Your Reflections
         </h1>
         <p className="text-muted-foreground mt-2 text-lg">
-          Review past practice sessions and feedback.
+          Revisit what you said — and what it revealed.
         </p>
       </div>
 
@@ -47,8 +48,8 @@ export default function AttemptsList() {
         <Card className="bg-muted/50 border-dashed">
           <CardContent className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center">
             <Mic2 className="w-12 h-12 mb-4 opacity-50" />
-            <h3 className="text-lg font-semibold text-foreground mb-2">No recordings yet</h3>
-            <p className="max-w-sm">You haven't completed any speaking assignments. Head to the studio dashboard to start your first module.</p>
+            <h3 className="text-lg font-semibold text-foreground mb-2">Nothing here yet</h3>
+            <p className="max-w-sm">You haven't completed any sessions. Head to the dashboard to speak your first reflection.</p>
           </CardContent>
         </Card>
       ) : (
@@ -57,17 +58,11 @@ export default function AttemptsList() {
             <Link key={attempt.id} href={`/attempts/${attempt.id}`}>
               <Card className="hover:shadow-md transition-all cursor-pointer group hover:border-primary/50 overflow-hidden">
                 <div className="flex flex-col md:flex-row">
-                  <div className="bg-muted/30 p-4 md:w-48 border-r md:border-b-0 border-b flex flex-row md:flex-col items-center justify-between md:justify-center">
-                    <div className="text-center">
-                      <div className="text-sm text-muted-foreground mb-1">Score</div>
-                      {attempt.status === 'submitted' ? (
-                        <div className="text-3xl font-bold text-primary">
-                          {attempt.overallScore !== null && attempt.overallScore !== undefined ? Math.round(attempt.overallScore) : '-'}
-                        </div>
-                      ) : (
-                        <Badge variant="outline" className="text-secondary bg-secondary/10 border-secondary/20">Pending</Badge>
-                      )}
-                    </div>
+                  <div className="bg-muted/30 p-4 md:w-44 border-r md:border-b-0 border-b flex flex-row md:flex-col items-center justify-center gap-2">
+                    <Mic2 className="w-6 h-6 text-primary/70" />
+                    <Badge variant="secondary" className="uppercase tracking-wider font-bold">
+                      {kindLabel(attempt.kind)}
+                    </Badge>
                   </div>
                   <CardContent className="p-6 flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -77,11 +72,10 @@ export default function AttemptsList() {
                         <span className="text-xs text-muted-foreground">{format(new Date(attempt.startedAt), 'MMM d, yyyy')}</span>
                       </div>
                       <h3 className="font-bold text-lg group-hover:text-primary transition-colors">{attempt.assignmentTitle}</h3>
-                      <div className="text-sm text-muted-foreground capitalize mt-1">{attempt.kind}</div>
                     </div>
                     <div className="shrink-0 flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto">
                       <Badge variant={attempt.status === 'submitted' ? 'default' : 'secondary'}>
-                        {attempt.status.replace('_', ' ')}
+                        {attempt.status === 'submitted' ? 'Analyzed' : attempt.status.replace('_', ' ')}
                       </Badge>
                       <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
                     </div>

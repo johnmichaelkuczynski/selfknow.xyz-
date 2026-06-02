@@ -101,8 +101,6 @@ export interface SpeakingAssignmentSummary {
   promptCount: number;
   status: SpeakingAssignmentSummaryStatus;
   /** @nullable */
-  bestScore?: number | null;
-  /** @nullable */
   lastAttemptId?: number | null;
 }
 
@@ -171,7 +169,7 @@ export type SpeakingResponseStatus = typeof SpeakingResponseStatus[keyof typeof 
 
 export const SpeakingResponseStatus = {
   pending: 'pending',
-  graded: 'graded',
+  analyzed: 'analyzed',
   failed: 'failed',
 } as const;
 
@@ -203,21 +201,14 @@ export interface SpeakingResponse {
   transcript?: string | null;
   metrics?: SpeakingMetrics | null;
   /** @nullable */
-  contentScore?: number | null;
+  headline?: string | null;
   /** @nullable */
-  deliveryScore?: number | null;
-  /** @nullable */
-  overallScore?: number | null;
-  /** @nullable */
-  grade?: string | null;
-  /** @nullable */
-  summary?: string | null;
-  whatWorked?: string[];
-  whatToFix?: string[];
+  interpretation?: string | null;
+  observations?: string[];
   /** @nullable */
   errorMessage?: string | null;
   /** @nullable */
-  gradedAt?: string | null;
+  analyzedAt?: string | null;
 }
 
 export type SpeakingAttemptStatus = typeof SpeakingAttemptStatus[keyof typeof SpeakingAttemptStatus];
@@ -238,8 +229,6 @@ export interface SpeakingAttempt {
   /** @nullable */
   kind?: string | null;
   status: SpeakingAttemptStatus;
-  /** @nullable */
-  overallScore?: number | null;
   startedAt: string;
   /** @nullable */
   submittedAt?: string | null;
@@ -262,8 +251,6 @@ export interface SpeakingAttemptSummary {
   unitNumber: number;
   kind: string;
   status: SpeakingAttemptSummaryStatus;
-  /** @nullable */
-  overallScore?: number | null;
   startedAt: string;
   /** @nullable */
   submittedAt?: string | null;
@@ -306,8 +293,6 @@ export interface SpeakingUnitProgress {
   title: string;
   completed: number;
   total: number;
-  /** @nullable */
-  averageScore?: number | null;
 }
 
 export interface SpeakingTopicProgress {
@@ -315,9 +300,7 @@ export interface SpeakingTopicProgress {
   title: string;
   unitNumber: number;
   responses: number;
-  gradedResponses: number;
-  /** @nullable */
-  averageScore?: number | null;
+  analyzedResponses: number;
 }
 
 export interface SpeakingActivityItem {
@@ -326,8 +309,6 @@ export interface SpeakingActivityItem {
   kind: string;
   at: string;
   /** @nullable */
-  score?: number | null;
-  /** @nullable */
   unitNumber?: number | null;
 }
 
@@ -335,17 +316,27 @@ export interface SpeakingProgress {
   totalAssignments: number;
   completedAssignments: number;
   totalAttempts: number;
-  /** @nullable */
-  averageScore?: number | null;
-  /** @nullable */
-  averageContent?: number | null;
-  /** @nullable */
-  averageDelivery?: number | null;
-  /** @nullable */
-  bestScore?: number | null;
+  answersAnalyzed: number;
   units: SpeakingUnitProgress[];
   topics: SpeakingTopicProgress[];
   recent: SpeakingActivityItem[];
+}
+
+export interface SpeakingProfileDimension {
+  key: string;
+  label: string;
+  reading: string;
+}
+
+export interface SpeakingProfile {
+  evidenceCount: number;
+  dimensions: SpeakingProfileDimension[];
+  /** @nullable */
+  synthesis: string | null;
+  /** @nullable */
+  primaryConflict: string | null;
+  /** @nullable */
+  updatedAt: string | null;
 }
 
 export interface HealthStatus {

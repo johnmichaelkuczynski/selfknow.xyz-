@@ -34,976 +34,911 @@ interface AssignmentSeed {
 }
 
 const TOPICS: TopicSeed[] = [
-  // ----- Unit 1 -----
+  // ----- Unit 1 — The self you present -----
   {
     code: "1.1",
-    title: "Why public speaking matters — and why it scares us",
+    title: "The opening self-portrait (who you say you are)",
     unitNumber: 1,
-    blurb: "What you gain from speaking well, and why fear is normal.",
-    lectureTitle: "1.1 Why public speaking matters — and why it scares us",
-    body: `# Why public speaking matters — and why it scares us
+    blurb: "The first description you give of yourself is already a choice.",
+    lectureTitle: "1.1 The opening self-portrait (who you say you are)",
+    body: `# The opening self-portrait
 
-Public speaking is the act of organizing your thinking and delivering it to other people so that it changes what they know, feel, or do. It is one of the highest-leverage skills you can own: the same idea, spoken clearly and confidently, travels further than a brilliant idea mumbled at the floor.
+Ask someone "who are you?" and what comes out first is never neutral. It is a press release. You choose what to lead with, what to bury, which words to reach for, and which facts you leave out entirely. That ordering is data.
 
-## Why it feels terrifying
+## Listen to the order
 
-Fear of speaking is not a character flaw — it is wiring. Standing in front of a group triggers the same threat response our ancestors felt when exposed to a watching crowd. Your heart rate climbs, your mouth dries, your thoughts scatter. **This is your body preparing you, not betraying you.**
+What you say first is what you most want believed. A job title, a relationship, a value, a wound — whichever surfaces earliest tells you where you've staked your identity. What you mention last, or only when pressed, is often what you're least sure of.
 
-## The reframe
+## The gap is the point
 
-Skilled speakers are not fearless. They have simply learned to *channel* the adrenaline into energy and focus. Across this course you will build that skill deliberately: managing nerves, controlling your breath and voice, structuring a message, and delivering it with presence.
+Nobody describes themselves accurately; everyone describes themselves *strategically*. The interesting question is not "is this true?" but "why this version?" The distance between who you say you are and who you actually are is exactly where self-knowledge begins.
 
-The goal is not perfection. It is to speak so that people actually listen — and to feel steady while you do it.`,
+In this first reflection, don't try to be impressive. Just notice what you reach for — and what you skip.`,
   },
   {
     code: "1.2",
-    title: "Managing speaking anxiety",
+    title: "What you spend your days doing",
     unitNumber: 1,
-    blurb: "Concrete techniques to calm nerves before and during a talk.",
-    lectureTitle: "1.2 Managing speaking anxiety",
-    body: `# Managing speaking anxiety
+    blurb: "Your calendar is more honest than your self-description.",
+    lectureTitle: "1.2 What you spend your days doing",
+    body: `# What you spend your days doing
 
-Anxiety peaks in the minutes before you speak and in the first 30 seconds after you begin. If you can ride out that window, your nervous system settles on its own.
+People describe their priorities in one breath and spend their hours on something else entirely. Time is the most truthful budget you keep. Where it goes is what you actually value — whatever you claim.
 
-## Before you speak
+## The audit nobody wants
 
-- **Box breathing:** inhale four counts, hold four, exhale four, hold four. Three rounds lowers your heart rate.
-- **Reframe the sensation:** the physical signs of fear and excitement are nearly identical. Tell yourself "I'm excited," not "I'm scared." Studies show this measurably improves performance.
-- **Prepare an opening you can say on autopilot.** Certainty about your first two sentences buys your brain time to catch up.
+If you laid your last week out hour by hour, what would it reveal? Not the highlight reel — the real distribution. Work, scrolling, caretaking, worrying, recovering. The boring middle of your life is the actual content of your life.
 
-## While you speak
+## Default vs. choice
 
-- **Slow down.** Anxiety speeds you up; deliberately pacing yourself signals calm to your own body.
-- **Find friendly faces.** Anchor your eye contact on people who are nodding.
-- **Let pauses happen.** Silence feels longer to you than to the audience.
+Some of your hours are chosen and some are simply inherited — habits, obligations, momentum you never questioned. Knowing which is which is the difference between a life you're living and one that's happening to you.
 
-Anxiety never disappears entirely — and it shouldn't. A little keeps you sharp. The aim is to make it your engine, not your brakes.`,
+When you answer, resist summarizing your days the way you'd put them on a résumé. Describe them the way a camera would.`,
   },
   {
     code: "1.3",
-    title: "Breath, projection, and vocal warm-ups",
+    title: "What you'd do with a free year and no constraints",
     unitNumber: 1,
-    blurb: "Use breath as the foundation of a strong, steady voice.",
-    lectureTitle: "1.3 Breath, projection, and vocal warm-ups",
-    body: `# Breath, projection, and vocal warm-ups
+    blurb: "Desire, once you strip away the excuses.",
+    lectureTitle: "1.3 What you'd do with a free year and no constraints",
+    body: `# A free year, no constraints
 
-Your voice runs on air. Shallow, chest-high breathing produces a thin, shaky voice; deep, low breathing produces a full, steady one.
+Money handled. Permission granted. Nobody watching, nobody to disappoint. A full year. What do you do with it?
 
-## Breathe from the diaphragm
+## The excuses do a lot of work
 
-Put a hand on your stomach. When you inhale, your hand should move out, not your shoulders up. This **diaphragmatic breathing** gives you a reservoir of air to support sustained, controlled speech.
+Most of what we call "what I want" is actually "what I want, minus fear, minus money, minus what people would think." Remove those and one of two things happens: a clear desire steps forward, or you realize you don't actually know what you want. Both are worth knowing.
 
-## Projection is support, not shouting
+## Watch for the flinch
 
-Projecting means sending your voice to the back of the room using breath support and open resonance — never by straining your throat. Imagine speaking *to* the far wall, not *at* the front row.
+Notice if your answer immediately gets practical — "well, realistically…". That reflex to constrain the fantasy is itself revealing. So is an answer that's all leisure, or all achievement, or strangely small.
 
-## A 2-minute warm-up
-
-1. **Sigh** on a long "ahh" to release tension.
-2. **Hum** up and down your range to wake up resonance.
-3. **Lip trills** (a motorboat "brrr") to connect breath and sound.
-4. **Tongue twisters** ("red leather, yellow leather") for crisp articulation.
-
-Warming up before a talk is not optional polish — it is what lets your voice carry without cracking when the pressure hits.`,
+Let yourself answer the real question, not the safe one.`,
   },
   {
     code: "1.4",
-    title: "Posture, stance, and stage presence",
+    title: "The work that doesn't feel like work",
     unitNumber: 1,
-    blurb: "How you stand shapes how you sound and how you're seen.",
-    lectureTitle: "1.4 Posture, stance, and stage presence",
-    body: `# Posture, stance, and stage presence
+    blurb: "Where your effort and your nature line up.",
+    lectureTitle: "1.4 The work that doesn't feel like work",
+    body: `# The work that doesn't feel like work
 
-Before you say a word, your body has already spoken. Presence is the impression of being grounded, open, and in command of the space.
+There's a kind of activity you'd do unpaid, unprompted, and lose track of time inside. Not relaxation — *effort* that doesn't drain you. It points to where your wiring and your energy agree.
 
-## The grounded stance
+## Flow is a signal, not a luxury
 
-- Feet about shoulder-width apart, weight evenly balanced.
-- Knees soft, not locked.
-- Shoulders back and down, chest open so your breath can flow.
-- Hands ready at your sides or gesturing — not in pockets, not gripping the podium.
+The thing you'd happily do at 2 a.m. without noticing the clock is rarely random. It usually sits at the meeting point of what you're good at and what feels meaningful to you. That intersection is one of the most useful things you can locate about yourself.
 
-This stance does double duty: it looks confident *and* it lets you breathe and project freely.
+## Don't confuse it with what you're praised for
 
-## Own the space
+The work that doesn't feel like work is often *not* the thing you get the most credit for. Sometimes you've buried it because it doesn't pay, or doesn't impress. Naming it honestly can reorganize how you think about your direction.
 
-Presence grows when you stop shrinking. Plant yourself, take up room, and move with intention — step toward the audience to emphasize a point, not to pace nervously.
-
-## Stillness is powerful
-
-Constant swaying and fidgeting leak anxiety. Learning to stand still and calm, especially during a pause, reads as authority. Practice finding a "home base" stance you can return to between movements.`,
+Describe the activity itself — concretely — and what it feels like from the inside.`,
   },
   {
     code: "1.5",
-    title: "Finding your authentic voice",
+    title: "What you're chasing (and whether you'll admit it)",
     unitNumber: 1,
-    blurb: "Speak like yourself — only clearer and more intentional.",
-    lectureTitle: "1.5 Finding your authentic voice",
-    body: `# Finding your authentic voice
+    blurb: "Ambition, including the parts you're not proud of.",
+    lectureTitle: "1.5 What you're chasing (and whether you'll admit it)",
+    body: `# What you're chasing
 
-The most common piece of bad advice is to imitate a famous speaker. Audiences are remarkably good at detecting performance that isn't yours. **Authenticity is more persuasive than polish.**
+Everyone is chasing something. Money, status, security, to be seen, to be left alone, to prove someone wrong. The polite version is easy. The honest version is harder, because some of what we want feels embarrassing to say out loud.
 
-## What authentic delivery means
+## Stated goals vs. real ones
 
-It does not mean "unprepared" or "casual." It means your natural personality, conviction, and rhythm come through — amplified and organized, not replaced.
+The goals you list are curated for an audience. The goals that actually move you — the ones that make you check your phone, compare yourself to others, feel the sting of falling behind — are often quieter and less flattering. Both exist. The honest map includes the unflattering ones.
 
-## How to find it
+## The tell is the hesitation
 
-- **Talk, then write.** Say your idea out loud to a friend first; capture the phrasing that came naturally. That is your real voice on the page.
-- **Speak from conviction.** Choose angles you actually believe. Genuine belief carries an energy no technique can fake.
-- **Keep your quirks.** Your humor, your pauses, your way of building to a point — these make you memorable.
+When you describe what you want, notice where you soften it, where you add a justification, where you laugh it off. That's usually the spot where the real desire lives, slightly hidden.
 
-## Authentic, then refined
-
-Authenticity is the foundation; technique is the refinement on top. As you learn breath, structure, and delivery, apply them in service of sounding *more* like you — never less.`,
+Say what you're actually after — not the version that sounds noble.`,
   },
   {
     code: "1.6",
-    title: "Knowing your audience",
+    title: "How you describe your own value",
     unitNumber: 1,
-    blurb: "Analyze who you're speaking to before deciding what to say.",
-    lectureTitle: "1.6 Knowing your audience (audience analysis)",
-    body: `# Knowing your audience
+    blurb: "The currency you secretly measure your worth in.",
+    lectureTitle: "1.6 How you describe your own value",
+    body: `# How you describe your own value
 
-A speech is not about you — it is about the change you create in the people listening. So the first question is never "What do I want to say?" but **"Who are they, and what do they need?"**
+Asked what you're worth — not your salary, your *value* — how do you answer? People locate their worth in different currencies: usefulness, achievement, being good, being smart, being needed, being kind. Whatever you reach for is your operating system.
 
-## Three things to map
+## Conditional or unconditional
 
-1. **Knowledge:** What do they already know? Talking over people loses them; talking down to them insults them.
-2. **Motivation:** Why are they here? What do they care about, fear, or want? Connect your message to their existing concerns.
-3. **Disposition:** Are they friendly, neutral, or skeptical toward your idea? A skeptical room needs evidence and acknowledgment of objections; a friendly room needs energy and a call to action.
+Listen for the "because." "I matter because I…" reveals a worth that has to be earned and can be lost. An answer with no "because" is rarer — and tells a different story. Neither is wrong, but they run your life very differently.
 
-## Adapt, don't pander
+## The trap of the metric
 
-Audience analysis is not about telling people what they want to hear. It is about choosing the framing, examples, and level of detail that will actually land *with these particular people*.
+Whatever currency you choose, you'll over-invest in it and feel hollow when it runs low. Knowing your metric lets you see why certain failures wound you far more than they should.
 
-## The empathy habit
-
-Before every talk, picture one real audience member and ask: "What would make this worth their time?" Build the speech to answer that.`,
+Answer plainly: what makes you valuable, in your own eyes?`,
   },
   {
     code: "1.7",
-    title: "Setting a goal for every talk",
+    title: "The story you tell about how you got here",
     unitNumber: 1,
-    blurb: "Define the one change you want before you build the speech.",
-    lectureTitle: "1.7 Setting a goal for every talk",
-    body: `# Setting a goal for every talk
+    blurb: "The shape of your story shows what you need to believe.",
+    lectureTitle: "1.7 The story you tell about how you got here",
+    body: `# The story you tell about how you got here
 
-Every effective talk has a single, clear purpose. If you cannot state it in one sentence, your audience will not be able to either.
+We don't remember our lives; we narrate them. And every narration has a shape — a genre. Hero overcoming odds. Victim of circumstance. The lucky one who doesn't deserve it. The self-made builder. The shape you choose reveals what you need to be true.
 
-## The one-sentence goal
+## Who's the cause?
 
-Finish this sentence before you write anything else:
+In your story, what moves the plot — your choices, other people, luck, fate, systems? Where you place the engine of causation tells you how much agency you grant yourself, and where you set down blame and credit.
 
-> "After this talk, my audience will **\\_\\_\\_**."
+## The edited-out parts
 
-Will they *know* a fact, *feel* a certain way, or *do* something specific? Naming the verb — know, feel, do — focuses every later choice.
+Every origin story leaves things on the cutting-room floor. The chapters you skip, the people you don't mention, the lucky breaks you downplay or the ones you inflate — the edits are as telling as the cut.
 
-## Why it matters
-
-- It tells you what to cut. Anything that doesn't serve the goal is noise.
-- It gives the talk a destination, so the structure has somewhere to go.
-- It lets you measure success: did they actually leave knowing, feeling, or doing that?
-
-## One goal, not five
-
-The temptation is to cram in everything you know. Resist it. A talk that tries to do five things does none of them. **Pick one change and drive it home.**`,
+Tell the story of how you got to now. Then notice what genre it turned out to be.`,
   },
 
-  // ----- Unit 2 -----
+  // ----- Unit 2 — How you see the world -----
   {
     code: "2.1",
-    title: "The anatomy of a speech: open, body, close",
+    title: "How you see the world",
     unitNumber: 2,
-    blurb: "The reliable three-part skeleton every talk can hang on.",
-    lectureTitle: "2.1 The anatomy of a speech: open, body, close",
-    body: `# The anatomy of a speech: open, body, close
+    blurb: "Your default lens, before any particular situation.",
+    lectureTitle: "2.1 How you see the world",
+    body: `# How you see the world
 
-Almost every effective talk shares the same skeleton. Master it and you will never again stare at a blank page.
+Before any specific event, you bring a default lens — a basic read on reality itself. Is the world mostly opportunity or mostly threat? Mostly order or mostly chaos? Abundant or scarce? You rarely choose this lens consciously, but it colors everything you perceive.
 
-## The three parts
+## The lens is invisible to its owner
 
-1. **Opening (≈10%):** Earn attention and signal where you're going. Hook them, then preview your point.
-2. **Body (≈80%):** Deliver the substance in a few clear chunks — usually two to four main points, each with support.
-3. **Closing (≈10%):** Land the message. Reinforce the core idea and end with something memorable or a call to action.
+Your worldview feels like "just how things are," not like an interpretation. That's exactly what makes it powerful. Two people walk through the same day and one collects evidence that people are kind, the other that people can't be trusted — and both are right, because both were filtering.
 
-## The classic advice
+## Why it matters here
 
-"Tell them what you're going to tell them, tell them, then tell them what you told them." It sounds repetitive on paper, but listeners — unlike readers — cannot scroll back. **Strategic repetition is how speech compensates for being heard once.**
+Naming your default lens lets you see it as a *choice of emphasis* rather than a fact. That's the first crack of light.
 
-## Build the body first
-
-Counterintuitively, draft your main points before your opening. You can't hook someone toward a destination you haven't chosen yet.`,
+Describe how the world actually looks to you — not how you think it's supposed to look.`,
   },
   {
     code: "2.2",
-    title: "Openings that hook",
+    title: "Your place in it — central or peripheral",
     unitNumber: 2,
-    blurb: "Win the first thirty seconds or lose the room.",
-    lectureTitle: "2.2 Openings that hook",
-    body: `# Openings that hook
+    blurb: "Main character, or part of the scenery?",
+    lectureTitle: "2.2 Your place in it — central or peripheral",
+    body: `# Your place in it
 
-The audience decides within seconds whether to lean in or check out. A weak opening — "Um, so today I'm going to talk about..." — wastes your most valuable moment.
+Do you experience yourself as central to your world — the main character, the one things revolve around — or as peripheral, a supporting figure in everyone else's story? Most people lean one way, and the lean shapes how they move through every room.
 
-## Hooks that work
+## Two failure modes
 
-- **A vivid story or scene:** drop the listener into a moment.
-- **A surprising fact or statistic:** disrupt their assumptions.
-- **A provocative question:** make them answer in their heads.
-- **A bold claim:** stake a position they'll want to test.
+Feeling central can curdle into entitlement, the quiet assumption that your needs matter more. Feeling peripheral can curdle into invisibility, the assumption that you don't get a vote. Both distort. Both feel like humility or realism from the inside.
 
-## Then orient them
+## Where do you actually sit?
 
-After the hook, give a quick sense of where you're headed so curiosity doesn't curdle into confusion. One sentence of preview is usually enough.
+Notice the gap between how important you feel and how important you'd *say* you are. Modesty is easy to perform; the felt sense underneath is the honest part.
 
-## What to avoid
-
-- Apologizing ("I'm not really prepared...").
-- Throat-clearing throat-clearers ("Before I begin...").
-- Reciting your own bio when no one asked.
-
-Write your opening last, but rehearse it most. The first thirty seconds set the audience's expectation for everything that follows.`,
+When you answer, describe where you genuinely locate yourself — center stage, the wings, or the back of the room.`,
   },
   {
     code: "2.3",
-    title: "Building a clear throughline",
+    title: "Whether the world is friendly, hostile, or indifferent",
     unitNumber: 2,
-    blurb: "One central idea that every part of the talk serves.",
-    lectureTitle: "2.3 Building a clear throughline",
-    body: `# Building a clear throughline
+    blurb: "The disposition you assume the universe has toward you.",
+    lectureTitle: "2.3 Whether the world is friendly, hostile, or indifferent",
+    body: `# Friendly, hostile, or indifferent
 
-A **throughline** is the single connecting idea that runs through your entire talk — the thread that ties every point back to one core message.
+Underneath your worldview is a single assumption about the universe's attitude toward you: it's basically on your side, basically against you, or basically doesn't care. This is your level of basic trust, set early and rarely re-examined.
 
-## Why it matters
+## Each one builds a different life
 
-Audiences remember structure, not sentences. If your points feel like a random list, they evaporate. If they all visibly serve one idea, the talk becomes coherent and memorable.
+If the world is friendly, you take risks and ask for help easily. If it's hostile, you defend, anticipate attack, keep your guard up. If it's indifferent, you rely only on yourself and expect nothing. Each is a reasonable response to *some* evidence — and each becomes self-confirming.
 
-## Find yours
+## The honest version
 
-Ask: "If the audience forgets everything except one sentence, what should it be?" That sentence is your throughline. Every main point should be a pillar holding it up.
+Most people will *say* the mature thing ("it's neutral, you make your own luck") while *living* one of the other two. Watch for that split between your stated answer and how you actually behave when things go wrong.
 
-## Test each point
-
-For every chunk of your talk, ask: *Does this advance the throughline?* If not, cut it or rework it. This is the discipline that separates a tight talk from a rambling one.
-
-## Signal it
-
-State your throughline early, return to it at each transition, and restate it at the close. The audience should be able to feel the thread even as the examples change.`,
+Tell us, honestly, which one you live by.`,
   },
   {
     code: "2.4",
-    title: "Evidence, examples, and data",
+    title: "What you think is wrong with everyone else",
     unitNumber: 2,
-    blurb: "Make claims believable with the right support.",
-    lectureTitle: "2.4 Evidence, examples, and data",
-    body: `# Evidence, examples, and data
+    blurb: "Your critique of others is a mirror.",
+    lectureTitle: "2.4 What you think is wrong with everyone else",
+    body: `# What you think is wrong with everyone else
 
-A claim without support is just an opinion said loudly. Evidence is what turns "trust me" into "here's why."
+What reliably irritates you about other people? The flaw you keep noticing — the laziness, the fakeness, the neediness, the arrogance — says as much about you as about them. Our criticisms are rarely neutral observations.
 
-## Types of support
+## Two ways it's a mirror
 
-- **Examples:** concrete instances that make an abstraction real.
-- **Data:** numbers that show scale, trend, or proportion.
-- **Expert testimony:** credible voices that back your point.
-- **Analogy:** connecting the unfamiliar to something the audience already understands.
+Sometimes you're harshest about the trait you fear in yourself and have worked hard to suppress. Sometimes the thing that enrages you is something you'd secretly love to allow yourself. Either way, the heat of the reaction is the clue. Mild dislike is just taste; *outrage* is personal.
 
-## Use data humanely
+## The values underneath
 
-Numbers persuade only when the audience can feel them. "Five million" is abstract; "enough people to fill this stadium sixty times" is vivid. Translate statistics into human scale.
+Every criticism implies a value. "People are so flaky" prizes reliability. "People are so guarded" prizes openness. Your complaints quietly map what you hold sacred.
 
-## One strong example beats five weak ones
-
-Listeners can't absorb a flood of evidence. Choose the most vivid, relevant support and develop it fully rather than rattling off a list.
-
-## Cite, briefly
-
-A quick source ("a 2023 Stanford study found...") builds credibility without bogging you down. Honesty about where your evidence comes from is part of speaking ethically.`,
+Be candid about what you find wrong with people — and we'll listen for what it reveals about you.`,
   },
   {
     code: "2.5",
-    title: "Storytelling for speakers",
+    title: "What you think is wrong with you",
     unitNumber: 2,
-    blurb: "Use narrative to make ideas stick and feelings move.",
-    lectureTitle: "2.5 Storytelling for speakers",
-    body: `# Storytelling for speakers
+    blurb: "Self-criticism — and whether it's accurate or a performance.",
+    lectureTitle: "2.5 What you think is wrong with you",
+    body: `# What you think is wrong with you
 
-Humans are wired for story. We forget bullet points but remember a tense, well-told moment for years. Story is the most powerful delivery vehicle a speaker has.
+Now turn it inward. What do you think is wrong with you? This is delicate territory, because the answer can be three very different things wearing the same clothes: an accurate read, a cruelty you inherited, or a humility you perform to get ahead of judgment.
 
-## The basic shape
+## Accurate, harsh, or strategic
 
-A story needs a **character** the audience cares about, a **challenge or tension**, and a **resolution** that carries your point. Without tension, it's just a sequence of events.
+Real self-knowledge names a genuine limitation without drama. Inherited harshness exaggerates and globalizes — "I'm just bad at everything." Strategic humility confesses a flattering flaw ("I just care too much," "I'm a perfectionist") to fish for reassurance. Listen to which register you fall into.
 
-## Make it sensory
+## The thing you'd never say
 
-Specific, concrete details — a sound, a smell, a line of dialogue — pull the audience into the scene. "It was hard" tells; "my hands were shaking as I opened the email" shows.
+There's usually a real one underneath the presentable ones — the criticism you actually believe and rarely voice. You don't have to reach it today. But notice if you're circling it or avoiding it.
 
-## Tie it to the message
-
-A story for its own sake is a digression. End by connecting it explicitly to your throughline: "And that's why..." The story earns the emotion; the link earns the meaning.
-
-## Keep it tight
-
-A speech story is not a novel. Cut every detail that doesn't build tension or serve the point. Rehearse it until the timing of the turn lands cleanly.`,
+Say what you think is wrong with you, as plainly as you can manage.`,
   },
   {
     code: "2.6",
-    title: "Transitions and signposting",
+    title: "Control: how much you think you have",
     unitNumber: 2,
-    blurb: "Guide listeners between ideas so no one gets lost.",
-    lectureTitle: "2.6 Transitions and signposting",
-    body: `# Transitions and signposting
+    blurb: "Agency versus fate — where you sit on the dial.",
+    lectureTitle: "2.6 Control: how much you think you have",
+    body: `# Control: how much you think you have
 
-Readers have paragraphs and headings; listeners have only your voice. **Transitions and signposts** are the verbal cues that tell the audience where they are in your talk.
+How much of your life do you believe you steer? Some people feel like the author of their outcomes; others feel like a passenger in conditions set by forces beyond them. Psychologists call this your locus of control, and it quietly governs how you respond to everything.
 
-## Signposting
+## Both ends have a cost
 
-Phrases like "There are three reasons...", "First...", "Now that we've seen the problem, let's look at the solution" act as road signs. They let the audience track your structure without effort.
+Believing you control everything makes you effective — and crushed by outcomes you couldn't have prevented, because surely you should have. Believing you control nothing protects you from blame — and from ever really trying. Most people are inconsistent: in charge of the wins, helpless before the losses.
 
-## Transitions
+## Where's your dial, really?
 
-A good transition does two things: it closes one idea and opens the next. "So fear is natural — but it's also manageable, which brings us to technique." The bridge keeps momentum and shows the logical link.
+Not where you'd like it to be — where it actually sits when something goes wrong. Do you scan for what you could have done, or for who or what did this to you?
 
-## Why this matters
-
-Without signposts, even strong content feels like a blur. With them, the audience always knows the shape of where they are — and a clear shape is what makes a talk feel confident and easy to follow.
-
-## Don't overdo it
-
-Signpost the major joints of the talk, not every sentence. The goal is clarity, not a numbered checklist read aloud.`,
+Describe how much control you feel you have over how your life goes.`,
   },
   {
     code: "2.7",
-    title: "Closings that stick",
+    title: "Luck, fate, and credit for your wins",
     unitNumber: 2,
-    blurb: "End with intention so your message outlasts the applause.",
-    lectureTitle: "2.7 Closings that stick",
-    body: `# Closings that stick
+    blurb: "How you assign blame and credit reveals your defenses.",
+    lectureTitle: "2.7 Luck, fate, and credit for your wins",
+    body: `# Luck, fate, and credit for your wins
 
-The ending is the last thing the audience hears and the first thing they remember. A talk that fizzles out — "Yeah, so... that's it, I guess" — throws away its most powerful moment.
+When something goes right for you, who gets the credit — your effort, your talent, your luck, other people, timing? And when it goes wrong, where does the blame land? The pattern of how you assign credit and blame is one of the most revealing things about you.
 
-## Elements of a strong close
+## The self-serving pattern
 
-- **Reinforce the throughline:** restate your core idea in fresh words.
-- **Signal the end:** "Let me leave you with this..." prepares the audience to listen hard.
-- **Deliver a memorable final line:** a call to action, a callback to your opening, a vivid image, or a challenge.
+The common default: take credit for wins ("I earned this"), assign losses to circumstance ("the market, the timing, them"). It protects the ego beautifully and corrodes self-knowledge just as well. The rarer, sometimes heavier pattern is the reverse — blaming yourself for everything, crediting luck for any success.
 
-## The callback
+## What it protects
 
-Returning to the story or image you opened with creates a satisfying sense of completion — the talk feels designed, not assembled.
+Whichever way you lean, it's doing a job: keeping you feeling competent, or keeping you safe from disappointment, or keeping you humble. Knowing the job helps you see the distortion.
 
-## Stick the landing
-
-Rehearse your final sentence until you can deliver it cleanly, then *stop*. Resist the urge to add "um, yeah" afterward. End on the line, hold a beat, and let the silence do the work.`,
+Talk us through how you explain a recent win and a recent setback. The asymmetry is the lesson.`,
   },
 
-  // ----- Unit 3 -----
+  // ----- Unit 3 — How you relate to others -----
   {
     code: "3.1",
-    title: "Pace and the power of the pause",
+    title: "How you relate to people you need",
     unitNumber: 3,
-    blurb: "Control speed and silence to command attention.",
-    lectureTitle: "3.1 Pace and the power of the pause",
-    body: `# Pace and the power of the pause
+    blurb: "Dependence, asking, and power that runs upward.",
+    lectureTitle: "3.1 How you relate to people you need",
+    body: `# How you relate to people you need
 
-How fast you speak — and when you stop — shapes how much the audience absorbs and how confident you seem.
+There are people you depend on — for love, money, approval, opportunity, belonging. How you handle that dependence reveals a lot. Do you ask easily, or would you rather go without than need someone? Do you cling, resent, perform, or keep score?
 
-## Find the right pace
+## Need exposes the strategy
 
-Nervous speakers rush; conversational delivery usually lands around **110–160 words per minute**. Faster than that and meaning blurs; much slower and energy drains. The fix for rushing is not "talk slowly" but "breathe and pause."
+When the power runs *toward* someone — when they have something you want — your oldest patterns surface. Some people become charming and accommodating. Some become anxious and watchful. Some preemptively withdraw so they can't be rejected. The strategy was usually set long before this relationship.
 
-## The pause is your most underused tool
+## The discomfort of owing
 
-A deliberate pause:
+Notice how it feels to be in someone's debt, or to be the one who needs more. That feeling — relief, shame, irritation, tenderness — is the honest signal.
 
-- **Emphasizes** the point right before or after it.
-- **Gives the audience time** to absorb a big idea.
-- **Signals confidence** — only someone in control is comfortable with silence.
-- **Replaces filler.** The space where "um" would go becomes a powerful beat instead.
-
-## Vary it
-
-Monotone pacing is hypnotic in the bad way. Speed up through familiar setup, slow down for your key points, and pause before a punchline. **Silence, used on purpose, is the opposite of dead air — it's spotlight.**`,
+Describe how you actually are with the people you depend on.`,
   },
   {
     code: "3.2",
-    title: "Vocal variety: pitch, volume, emphasis",
+    title: "How you relate to people who need you",
     unitNumber: 3,
-    blurb: "Use the full range of your voice to keep listeners engaged.",
-    lectureTitle: "3.2 Vocal variety: pitch, volume, emphasis",
-    body: `# Vocal variety: pitch, volume, emphasis
+    blurb: "Caretaking, power downward, generosity versus control.",
+    lectureTitle: "3.2 How you relate to people who need you",
+    body: `# How you relate to people who need you
 
-A monotone voice flattens even great content. **Vocal variety** — changing pitch, volume, and emphasis — is what keeps an audience awake and signals what matters.
+Now flip the power. How are you with the people who depend on *you* — to provide, decide, support, show up? This is where generosity and control can look identical from the outside, and only the motive tells them apart.
 
-## The three levers
+## Help that has strings
 
-- **Pitch:** the highness or lowness of your voice. Letting it rise and fall conveys emotion and prevents drone. Rising pitch can signal a question or excitement; lower pitch conveys gravity.
-- **Volume:** getting louder adds energy and urgency; dropping to near-whisper can draw the audience in and make them lean forward.
-- **Emphasis:** stressing key words tells the audience what's important. "*I* never said she took the money" means something different from "I never said she took *the money*."
+Some caretaking is pure. Some is a way to be needed, to feel important, to keep someone slightly indebted and therefore close. Some is control dressed as concern. None of this is necessarily villainous — but it's worth knowing which one you're running.
 
-## Match sound to meaning
+## Do you let them grow past you?
 
-Vocal variety isn't random theatrics — it should track the content. Let your voice do what the words mean: soften for tenderness, sharpen for conviction, slow for weight.
+A real tell: how you feel when someone who needed you stops needing you. Pride? Loss? A subtle effort to keep them a little dependent? The reaction reveals whether your help was for them or for you.
 
-## Practice out loud
-
-You cannot develop variety silently. Record yourself, listen for flat stretches, and exaggerate in rehearsal — it will sound natural at performance.`,
+Talk about how you are with the people who rely on you.`,
   },
   {
     code: "3.3",
-    title: "Eliminating filler words",
+    title: "What you want others to see",
     unitNumber: 3,
-    blurb: "Replace um, uh, and like with confident silence.",
-    lectureTitle: "3.3 Eliminating filler words",
-    body: `# Eliminating filler words
+    blurb: "The image you manage, and the effort it takes.",
+    lectureTitle: "3.3 What you want others to see",
+    body: `# What you want others to see
 
-"Um," "uh," "like," "you know," "so" — fillers are the sounds we make while our mouth waits for our brain. A few are human; a steady stream erodes authority and distracts listeners.
+Everyone curates. You have an image you'd like people to walk away with — competent, kind, smart, easygoing, dangerous, unbothered. The specific impression you work to create points straight at what you believe will make you acceptable or admired.
 
-## Why we use them
+## The effort is the evidence
 
-Fillers fill silence. When we fear a pause, we plug it with noise. The cure, therefore, is to **make peace with the pause.**
+Notice *which* impression you spend energy maintaining. The thing you most want seen is often the thing you're least sure you actually possess. We rarely manage an image we already trust we have.
 
-## How to cut them
+## The cost of the performance
 
-1. **Embrace silence.** Train yourself to pause — silently — where a filler would go. The audience hears poise, not a gap.
-2. **Slow down.** Fillers spike when you outrun your own thinking. A calmer pace gives your brain time to find the next word.
-3. **Record and count.** Awareness is most of the battle. Listen back, tally your fillers, and watch the number drop as you notice them.
-4. **End sentences cleanly.** Many fillers live in the seam between sentences. Finish a thought, stop, breathe, begin.
+Maintaining a self for others is tiring, and the gap between the managed image and the felt reality is where a lot of loneliness lives. People can love the version you present and you still feel unseen — because you made sure of it.
 
-You will never hit zero, and you don't need to. The goal is for fillers to fade into the background instead of running the show.`,
+Describe the impression you most want to make on people. Be honest about how hard you work at it.`,
   },
   {
     code: "3.4",
-    title: "Body language and gesture",
+    title: "What you hope they never notice",
     unitNumber: 3,
-    blurb: "Let your hands and movement reinforce your words.",
-    lectureTitle: "3.4 Body language and gesture",
-    body: `# Body language and gesture
+    blurb: "The hidden self, and the shame that guards it.",
+    lectureTitle: "3.4 What you hope they never notice",
+    body: `# What you hope they never notice
 
-Your body is part of your message. Gestures and movement, used well, reinforce meaning and burn off nervous energy; used poorly, they distract.
+The flip side of the curated image is the thing you work to keep *out* of view. The part you're sure would cost you something — respect, love, the relationship — if it were seen clearly. This is your hidden self, and shame is its bodyguard.
 
-## Purposeful gesture
+## You don't have to name the deepest one
 
-The best gestures are **illustrative** — they show what the words describe. Sketch a size, count on your fingers, push away an idea you're rejecting. Avoid the repetitive nervous gesture (the constant chop, the wringing hands) that adds nothing.
+This is the most vulnerable prompt so far, and you stay in control of how far you go. Even describing the *shape* of what you hide — its category, how much energy it takes, how old it is — is real work. You set the depth.
 
-## Open and visible
+## Hiding is expensive
 
-Keep your hands in the "strike zone" between your waist and chest where the audience can see them. Open palms read as honest and welcoming; crossed arms and pockets read as closed off.
+The energy spent concealing is energy not spent living. And the secret often turns out to be more ordinary, more forgivable, than the fear around it. The fear is usually the bigger problem than the thing itself.
 
-## Move with intention
-
-Walking can mark a transition or close distance for emphasis. Aimless pacing just leaks anxiety. Move deliberately, then plant and be still.
-
-## Let it be natural
-
-Don't choreograph every gesture — that looks robotic. Instead, free your hands by getting them out of your pockets and off the podium, and let genuine conviction drive natural movement.`,
+Speak about what you hope people never notice about you — to whatever depth you choose.`,
   },
   {
     code: "3.5",
-    title: "Eye contact and connection",
+    title: "Conflict: how you fight and what you fight about",
     unitNumber: 3,
-    blurb: "Turn a presentation into a conversation with the room.",
-    lectureTitle: "3.5 Eye contact and connection",
-    body: `# Eye contact and connection
+    blurb: "Your conflict style and the battles you keep refighting.",
+    lectureTitle: "3.5 Conflict: how you fight and what you fight about",
+    body: `# Conflict: how you fight and what you fight about
 
-Eye contact is the single fastest way to turn a monologue into a connection. It tells each listener "I'm talking to *you*," and it gives you real-time feedback on whether you're landing.
+Conflict strips away the polish. Under pressure, do you attack, defend, go cold, fix, flee, or fold? Your conflict style is one of your most automatic patterns — and the *topics* you keep fighting about are even more revealing than the style.
 
-## How to do it
+## The recurring fight
 
-- **One thought, one person.** Hold a gaze for a full sentence or idea, then move to someone else. Darting eyes look anxious.
-- **Cover the room.** Include the sides and back, not just the friendly center.
-- **Use it to read the room.** Confused faces mean slow down or clarify; nods mean push on.
+Most people have one argument they have over and over, in different costumes, with different people. Not being respected. Not being heard. Being controlled. Being abandoned. The recurring theme points at an old, unhealed nerve.
 
-## When you're nervous
+## Winning vs. resolving
 
-If direct eye contact feels overwhelming, look at foreheads or just over people's heads to start — but build toward genuine contact, because that's where connection lives.
+Notice whether your aim in conflict is to be *right*, to be *safe*, to *win*, or to actually *resolve* something. They lead to completely different behavior, and most people want one while claiming another.
 
-## On camera
-
-Speaking to a webcam, "eye contact" means looking *into the lens*, not at the faces on your screen. It feels unnatural but reads as direct and present to your viewers.
-
-Connection is the goal; eye contact is the mechanism. Speak *with* the audience, not *at* them.`,
+Describe how you handle conflict and what you find yourself fighting about again and again.`,
   },
   {
     code: "3.6",
-    title: "Handling Q&A and the unexpected",
+    title: "Who you measure yourself against",
     unitNumber: 3,
-    blurb: "Stay composed when the script ends and questions begin.",
-    lectureTitle: "3.6 Handling Q&A and the unexpected",
-    body: `# Handling Q&A and the unexpected
+    blurb: "Your reference group, and the envy it produces.",
+    lectureTitle: "3.6 Who you measure yourself against",
+    body: `# Who you measure yourself against
 
-The unscripted moments — questions, tech failures, a lost train of thought — are where composure shows. Audiences forgive almost anything if you stay calm.
+You have a reference group — the specific people whose lives function as your scoreboard. Not everyone; a particular set. Who they are, and on what axis you compare, reveals what you actually count as success and where you feel behind.
 
-## Fielding questions
+## Envy is information
 
-- **Listen fully** before answering; don't interrupt.
-- **Repeat or paraphrase** the question so everyone hears it and you confirm you understood.
-- **Pause to think.** A two-second silence before answering reads as thoughtful, not stumped.
-- **It's fine to say "I don't know."** Offer to follow up rather than bluffing — bluffing destroys credibility.
+The people who make you feel a small, unwelcome pang — that's your reference group announcing itself. Envy is uncomfortable but precise: it points at what you want and haven't let yourself admit wanting. Follow the pang, not the principle.
 
-## Hostile or off-topic questions
+## The rigged comparison
 
-Acknowledge the point, answer the part you can, and steer back to your message. You don't have to win an argument; you have to stay gracious and in control.
+We compare our insides to other people's outsides, our weak axis to their strong one. Knowing *who* you measure against, and on *what*, lets you see how rigged and selective the contest really is.
 
-## When things go wrong
-
-If you lose your place, pause, breathe, and glance at your notes — the audience barely notices. If tech fails, narrate calmly and keep going. **Your steadiness is more persuasive than any slide.**`,
+Talk about who you measure yourself against, and what the comparison is really about.`,
   },
   {
     code: "3.7",
-    title: "Rehearsal that works",
+    title: "What you give and what you withhold",
     unitNumber: 3,
-    blurb: "Practice methods that actually build fluency and calm.",
-    lectureTitle: "3.7 Rehearsal that works",
-    body: `# Rehearsal that works
+    blurb: "Your generosity and exactly where it stops.",
+    lectureTitle: "3.7 What you give and what you withhold",
+    body: `# What you give and what you withhold
 
-Talent is rarely the difference between a smooth talk and a shaky one — rehearsal is. But *how* you practice matters as much as how much.
+Everyone gives freely in some areas and clamps down in others. Money, time, attention, praise, affection, honesty, forgiveness, credit. Where you're generous and where you hold back forms a precise fingerprint of what you value and what you protect.
 
-## Practice out loud, on your feet
+## The withholding is the tell
 
-Reading silently is not rehearsal. Stand, speak at full volume, and use your gestures. You are training your body and voice, not just your memory.
+What you give easily is pleasant but ordinary. What you *withhold* is the revealing part — and it usually traces back to a fear. Withholding praise can guard against feeling lesser. Withholding affection can guard against being hurt. Withholding honesty can keep the peace, or keep control.
 
-## Don't memorize word-for-word
+## Generous in public, stingy in private?
 
-Memorizing a script makes you brittle — one forgotten line and you're lost. Instead, **internalize the structure and key phrases**, then speak it slightly differently each time. This keeps you flexible and natural.
+Watch for the split between the generosity you perform and the one you actually practice with the people closest to you. The private ledger is the true one.
 
-## Simulate the real thing
-
-Rehearse with a timer, in front of a friend or a camera, in conditions close to the real event. Watching a recording is uncomfortable but the fastest way to catch fillers, pacing, and habits.
-
-## Iterate deliberately
-
-After each run, pick one thing to improve — fewer fillers, a stronger close, slower pace — and focus the next run on that. **Targeted repetition beats mindless repetition.**`,
+Describe what you give freely and what you hold back — and, if you can, why.`,
   },
 
-  // ----- Unit 4 -----
+  // ----- Unit 4 — The core -----
   {
     code: "4.1",
-    title: "Ethos, pathos, logos",
+    title: "Where your confidence is real",
     unitNumber: 4,
-    blurb: "The three classical appeals at the heart of persuasion.",
-    lectureTitle: "4.1 Ethos, pathos, logos",
-    body: `# Ethos, pathos, logos
+    blurb: "Confidence built on something you've actually earned.",
+    lectureTitle: "4.1 Where your confidence is real",
+    body: `# Where your confidence is real
 
-Over two thousand years ago Aristotle named the three ways a speaker persuades. They still describe every convincing talk today.
+There are areas where you are quietly, genuinely sure of yourself — not loud about it, just settled. This is earned confidence: built on real competence, tested by experience, no longer needing anyone's agreement. It's worth identifying precisely, because it's a foundation.
 
-## The three appeals
+## Real confidence is calm
 
-- **Ethos (credibility):** Why should they trust *you*? Built through expertise, honesty, preparation, and goodwill toward the audience.
-- **Pathos (emotion):** What should they *feel*? Built through story, vivid language, and connecting to the audience's values and stakes.
-- **Logos (logic):** Why does it make *sense*? Built through clear reasoning, evidence, and sound structure.
+Notice the texture. Genuine confidence doesn't need to announce itself, argue, or defend. It can hear criticism without collapsing because it isn't borrowed from approval. When you describe a domain where you feel this, you'll probably sound different — slower, plainer, less defended.
 
-## Use all three
+## Don't undersell it
 
-A talk that leans only on logic is dry; only on emotion, manipulative; only on credentials, hollow. **The most persuasive speeches braid all three** — a trustworthy speaker, making a reasoned case, that the audience feels in their gut.
+Many people are oddly shy about naming where they're actually strong, as if it's arrogant. It isn't. Knowing your real ground is as important as knowing your weak ground.
 
-## Balance for the room
-
-A skeptical, analytical audience may need more logos; a disengaged one may need more pathos to care at all. Read the room and adjust the mix.`,
+Tell us where your confidence is the real thing — and how you know it's earned.`,
   },
   {
     code: "4.2",
-    title: "Speaking to persuade",
+    title: "Where it's a performance",
     unitNumber: 4,
-    blurb: "Move an audience from belief to action.",
-    lectureTitle: "4.2 Speaking to persuade",
-    body: `# Speaking to persuade
+    blurb: "Bravado that's covering for doubt.",
+    lectureTitle: "4.2 Where it's a performance",
+    body: `# Where it's a performance
 
-Persuasion asks the audience to change a belief or take an action. That's a higher bar than informing, and it requires meeting people where they are.
+The counterpart to earned confidence is the performed kind: the bravado, the certainty, the "I've got this" that's actually managing a doubt underneath. Everyone does it somewhere. The skill is catching where *you* do it.
 
-## Start from their position
+## Performed confidence is loud
 
-People don't adopt new views because you proved them wrong; they adopt them when the new view feels like *their* idea. Acknowledge their current beliefs and concerns honestly before offering yours.
+Where real confidence is calm, the performed kind tends to overcorrect — too emphatic, too quick to dismiss doubt, brittle under real challenge. If criticism in some area makes you disproportionately defensive, that's often a sign the confidence there is a costume.
 
-## Address objections
+## Why we do it
 
-A persuasive talk anticipates the strongest counterargument and answers it. Ignoring obvious objections makes the audience distrust you; naming and addressing them builds credibility.
+Usually to get ahead of being exposed. If you act sure, maybe no one will look closely. It can even work — but it's exhausting, and it keeps you from getting the help that would make the confidence real.
 
-## Make the action concrete
-
-"We should care about this" rarely changes behavior. "Here is the one specific thing I'm asking you to do this week" does. The clearer and smaller the ask, the more likely they act.
-
-## End on the stakes
-
-Close by reconnecting to *why it matters* — the benefit of acting or the cost of not. Persuasion lives in the gap between the world as it is and the world as it could be.`,
+Be honest about where your confidence is more performance than fact.`,
   },
   {
     code: "4.3",
-    title: "Speaking to inform and explain",
+    title: "Your deepest insecurity, named plainly",
     unitNumber: 4,
-    blurb: "Make complex ideas clear without dumbing them down.",
-    lectureTitle: "4.3 Speaking to inform and explain",
-    body: `# Speaking to inform and explain
+    blurb: "The core fear, said without euphemism.",
+    lectureTitle: "4.3 Your deepest insecurity, named plainly",
+    body: `# Your deepest insecurity, named plainly
 
-The informative speech teaches. Success is measured by one thing: did the audience actually understand?
+Underneath the performances is usually one core insecurity doing a lot of the work — a fear about your fundamental adequacy. That you're not enough. Not lovable, not capable, not important, not real. It has a specific flavor for each person.
 
-## Start where they are
+## Naming reduces it
 
-Connect the new idea to something the audience already knows. Analogy is the bridge: "DNA is like a recipe book the cell reads from." Begin familiar, then extend into the unfamiliar.
+This is the hardest prompt in the course, and naming a fear plainly tends to shrink it — vague dread is heavier than a sentence. You don't owe anyone the rawest version. But saying it in ordinary words, even approximately, changes your relationship to it.
 
-## Chunk and sequence
+## It's connected to everything
 
-Break the topic into a few digestible parts and order them logically — simple to complex, or step by step. Trying to convey everything at once guarantees nothing lands.
+You'll likely notice this insecurity is the root of patterns from earlier units — the image you manage, the criticism that stings, the confidence you perform. That's the point. One fear, many disguises.
 
-## Fight the curse of knowledge
-
-Once you understand something, it's hard to remember what confusion felt like. Define jargon, slow down on hard parts, and check for the glazed-over look. **What's obvious to you is new to them.**
-
-## Show, don't just tell
-
-Examples, demonstrations, and visuals make abstractions concrete. One clear example often teaches more than three paragraphs of definition.
-
-End by summarizing the key takeaways so the structure is reinforced one last time.`,
+Name your deepest insecurity as plainly as you can today. Go only as far as you choose.`,
   },
   {
     code: "4.4",
-    title: "Adapting to the occasion and format",
+    title: "What you're genuinely best at",
     unitNumber: 4,
-    blurb: "Tailor your speaking to the setting, time, and medium.",
-    lectureTitle: "4.4 Adapting to the occasion and format",
-    body: `# Adapting to the occasion and format
+    blurb: "A real strength, owned without flinching.",
+    lectureTitle: "4.4 What you're genuinely best at",
+    body: `# What you're genuinely best at
 
-The same message must be delivered differently at a wedding toast, a job interview, a conference keynote, and a video call. Skilled speakers read the occasion and adapt.
+After the hard one, a clean question that's harder than it sounds: what are you genuinely best at? Not what you should say, not the modest deflection — the real thing you do better than most people around you.
 
-## Match tone to setting
+## Notice the urge to hedge
 
-A celebration wants warmth and brevity; a business pitch wants clarity and confidence; a eulogy wants sincerity and calm. Misreading the tone is more damaging than any small stumble.
+Many people can name their flaws in detail and go shy on their strengths. If you immediately qualify ("well, I'm okay at…") or change the subject, that reflex is worth watching. Owning a strength plainly is a skill, and avoidance of it is its own tell.
 
-## Respect the time
+## Strength has a signature
 
-The length expected at a toast (one minute) is not the length expected at a keynote (twenty). Going long is one of the most common and least forgivable speaking mistakes. **Prepare to your time limit, and rehearse with a clock.**
+A real strength usually comes with ease, with other people seeking you out for it, with a quiet enjoyment. Look for those markers rather than for what's impressive on paper.
 
-## Adapt to the medium
-
-- **In person:** use the whole room, full gestures, eye contact across the audience.
-- **On video:** look at the lens, keep gestures in frame, and expect lower energy to read as flat — so dial it up.
-- **With a microphone:** let the mic do the work; project less, articulate more.
-
-Every format has its own rules. Learning them is part of speaking well anywhere.`,
+Tell us what you're truly best at — and try to say it without flinching or apologizing.`,
   },
   {
     code: "4.5",
-    title: "Impromptu speaking",
+    title: "How you're unlike anyone else",
     unitNumber: 4,
-    blurb: "Sound organized even when you had no time to prepare.",
-    lectureTitle: "4.5 Impromptu speaking",
-    body: `# Impromptu speaking
+    blurb: "Your genuine distinctiveness.",
+    lectureTitle: "4.5 How you're unlike anyone else",
+    body: `# How you're unlike anyone else
 
-Often you'll have to speak with no warning — a meeting question, a toast, a "say a few words." Impromptu skill is just structure applied fast.
+What makes you, specifically, different? Not "everyone's unique" — that's a comfort, not an answer. The real question is what particular combination of traits, history, taste, and obsession adds up to a person who isn't interchangeable with anyone.
 
-## Buy a moment
+## Distinctiveness is usually a combination
 
-Repeat or rephrase the question, or simply pause and breathe. A two-second silence to gather your thought is invisible to the audience and invaluable to you.
+You're rarely the *only* person with any single trait. Distinctiveness comes from the unlikely *mix* — the specific intersection of things you care about, are good at, and can't help being. Look for the combination, not a lone superpower.
 
-## Use a quick framework
+## The thing you assume is normal
 
-Reach for a simple structure so you're not improvising form *and* content:
+Often your most distinctive quality is invisible to you because it feels obvious — "doesn't everyone think like this?" No, they don't. The water you swim in is exactly where to look.
 
-- **PREP:** Point, Reason, Example, Point again.
-- **Past–Present–Future:** how it was, how it is, where it's going.
-- **Three reasons:** "There are a few things to consider. First... second... finally..."
-
-Any skeleton beats rambling.
-
-## Make one point well
-
-The impromptu trap is trying to say everything. Pick a single clear point, support it with one example, and stop. **A short, focused answer beats a long, scattered one.**
-
-## Land and stop
-
-Finish with a clean closing line and resist the urge to keep talking. Brevity reads as confidence.`,
+Describe how you are genuinely unlike the people around you.`,
   },
   {
     code: "4.6",
-    title: "Using slides and visual aids well",
+    title: "How you're utterly typical",
     unitNumber: 4,
-    blurb: "Make visuals support you instead of replacing you.",
-    lectureTitle: "4.6 Using slides and visual aids well",
-    body: `# Using slides and visual aids well
+    blurb: "The humbling, connecting universal in you.",
+    lectureTitle: "4.6 How you're utterly typical",
+    body: `# How you're utterly typical
 
-Visual aids can clarify or sabotage. The rule: **you are the presentation; slides are support.** If a slide could replace you, you don't need to be there.
+The humbling mirror of the last prompt: where are you completely ordinary? Running the same patterns as millions of others — the same generational anxieties, the same predictable desires, the same standard-issue defenses you might like to think you're above.
 
-## Design for the eye, not the reader
+## Typical isn't an insult
 
-- **Minimal text.** No paragraphs. Keywords, not scripts. The audience can read or listen, not both.
-- **One idea per slide.** Crowded slides overwhelm.
-- **Strong visuals.** A single powerful image or simple chart beats a wall of bullets.
+Seeing your own clichés clearly is a sign of maturity, not failure. The wish to be exceptional is itself one of the most typical things about modern people. Recognizing where you're average is oddly freeing — it lets you stop performing specialness.
 
-## Don't read your slides
+## It's also connection
 
-Reading text aloud while it's on screen is the fastest way to lose a room. Slides should show; you explain. They are the illustration, you are the story.
+The typical parts are what you share with everyone. The same fears that make you ordinary are the ones that let you understand other people. There's relief, and even warmth, in admitting you're not the exception.
 
-## Manage attention
-
-When a slide appears, the audience reads it — so pause and let them, then bring focus back to you. Use a blank or black slide when you want all attention on what you're saying.
-
-## Always have a backup
-
-Tech fails. Know your talk well enough to deliver it if the screen dies. The strongest speakers could give the whole thing with no slides at all.`,
+Be honest about the ways you're utterly typical — standard-issue, like everybody else.`,
   },
   {
     code: "4.7",
-    title: "Putting it all together: the full speech",
+    title: "Your primary conflict — the thing you're really trying to resolve",
     unitNumber: 4,
-    blurb: "Integrate structure, delivery, and persuasion into one talk.",
-    lectureTitle: "4.7 Putting it all together: the full speech",
-    body: `# Putting it all together: the full speech
+    blurb: "The central tension running underneath everything.",
+    lectureTitle:
+      "4.7 Your primary conflict — the thing you're really trying to resolve",
+    body: `# Your primary conflict
 
-By now you've built the pieces — managing nerves, breath and voice, structure, delivery, and persuasion. A full speech is where they fuse into one performance.
+By now patterns have surfaced. This prompt asks you to find the one underneath them — the central, recurring tension your whole life seems organized around resolving. Most people have one. Freedom versus security. Being loved versus being respected. Wanting to be seen versus terrified of it. Control versus surrender.
 
-## The integration checklist
+## It shows up everywhere
 
-- **Goal:** one clear purpose driving everything.
-- **Structure:** a hook, a throughline, two to four supported points, a sticky close.
-- **Support:** vivid examples, honest evidence, at least one story.
-- **Delivery:** varied pace with deliberate pauses, vocal variety, minimal fillers, genuine eye contact, purposeful gesture.
-- **Adaptation:** tuned to this audience, occasion, and time limit.
+A primary conflict isn't a single problem; it's a *shape* that repeats — in your work, your relationships, your contradictions, the same crossroads arriving in different clothes. The push-and-pull you can never quite settle is the candidate.
 
-## Rehearse the whole
+## You don't resolve it; you recognize it
 
-Practicing parts isn't enough — run the entire speech, on your feet, on the clock, ideally recorded. Smooth the transitions between sections, where talks most often wobble.
+The point isn't to solve it today. It's to name it, so you can stop being unconsciously run by it. Naming the conflict is the difference between living it blindly and living it with your eyes open.
 
-## Prepare to be present
-
-The paradox of preparation: you rehearse thoroughly so that on the day you can let go of the script and be *with* the audience. Deep preparation is what frees you to be natural.
-
-This is the work of your capstone — one complete, integrated speech that shows everything you've learned.`,
+Take your time. Try to name the central thing you're really trying to resolve.`,
   },
   {
     code: "4.8",
-    title: "Capstone speech",
+    title: "Capstone: the full profile",
     unitNumber: 4,
-    blurb: "Your final, complete speech bringing the whole course together.",
-    lectureTitle: "4.8 Capstone speech",
-    body: `# Capstone speech
+    blurb: "Bring the whole arc together into one honest portrait.",
+    lectureTitle: "4.8 Capstone: the full profile",
+    body: `# Capstone: the full profile
 
-The capstone is your chance to deliver one complete, polished speech that demonstrates the full arc of this course.
+This is the synthesis. Everything so far — who you said you were, how you see the world, how you relate to others, where your confidence is real and where it isn't, your deepest insecurity, your distinctiveness, your primary conflict — comes together here.
 
-## The assignment
+## Speak the whole picture
 
-Prepare and deliver a **2.5–3 minute speech** on a topic you genuinely care about. It can inform or persuade — your choice — but it must have a clear goal, a real structure, and deliberate delivery.
+In your final recording, draw it together in your own words: who you actually are, as best you can see yourself now, contradictions included. Not a highlight reel and not a confession — an honest portrait. What's true about you that you can finally say plainly?
 
-## What success looks like
+## Then let it reflect back
 
-- **A hook** that earns attention in the first fifteen seconds.
-- **A clear throughline** the audience could repeat back.
-- **Two or three supported points**, including at least one concrete example or story.
-- **Controlled delivery:** measured pace, intentional pauses, vocal variety, few fillers.
-- **A closing** that lands the message and ends cleanly.
+After you submit, the course will assemble your cumulative profile across every dimension and name the primary conflict it sees running through the whole arc. Read it candidly. It won't flatter you. It's meant to be useful, not kind.
 
-## How to approach it
-
-Choose your topic early. Draft the body first, then the open and close. Rehearse out loud, on your feet, on the clock — and record yourself at least once. Refine one weakness per run.
-
-This is not a test of perfection. It's a demonstration of how far your speaking has come. Step up to the mic and show it.`,
+Record your full self-portrait. This is the one that ties it all together.`,
   },
 ];
 
 const ASSIGNMENTS: AssignmentSeed[] = [
   {
     kind: "homework",
-    title: "Unit 1 Homework — Step up to the mic",
+    title: "Unit 1 · Who you say you are",
     unitNumber: 1,
     instructions:
-      "Your first spoken assignment plus a short written audience analysis. Speak naturally — this is about showing up and being yourself, not being perfect.",
+      "Four short spoken reflections. Don't script them — just hit record and talk. The analysis listens to how you say things as much as what you say, so let yourself think out loud.",
     prompts: [
       {
         mode: "spoken",
         prompt:
-          "Record a 60-second self-introduction. Tell us who you are, one thing you genuinely care about, and what you hope to get better at as a speaker. Focus on speaking calmly and being yourself.",
+          "Introduce yourself. Who are you? Say it however comes naturally — there's no right format. Just give us your honest opening self-portrait.",
         targetSeconds: 60,
-        topicCode: "1.5",
-        rubric:
-          "Reward authenticity, a calm and audible voice, and a clear simple structure (who you are, what you care about, your goal). Don't penalize minor nerves.",
+        topicCode: "1.1",
         guidance:
-          "Breathe before you start. Aim for a steady pace and let yourself pause instead of rushing.",
+          "Don't plan it. Notice what you lead with and what you leave out.",
       },
       {
-        mode: "written",
+        mode: "spoken",
         prompt:
-          "Pick a talk you might give soon (a class presentation, a toast, a pitch). In a short paragraph, analyze your audience: What do they already know? What do they care about? Are they friendly, neutral, or skeptical — and how would that change what you say?",
-        topicCode: "1.6",
-        rubric:
-          "Reward specific, concrete analysis of knowledge, motivation, and disposition, and a clear link from that analysis to a speaking choice.",
+          "Walk us through what you actually spend your days doing. Not the résumé version — the real distribution of your hours.",
+        targetSeconds: 75,
+        topicCode: "1.2",
+        guidance: "Describe your days the way a camera would, not a brochure.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "You're given a completely free year — money handled, nobody to answer to, nobody watching. What do you do with it?",
+        targetSeconds: 75,
+        topicCode: "1.3",
+        guidance: "Answer the real question, not the safe, practical one.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "What's the work or activity that doesn't feel like work — the thing you'd do unpaid and lose track of time inside? Describe it concretely.",
+        targetSeconds: 60,
+        topicCode: "1.4",
+        guidance: "It's often not the thing you get the most credit for.",
       },
     ],
   },
   {
     kind: "test",
-    title: "Unit 1 Test — Presence under pressure",
+    title: "Unit 1 · What you're chasing",
     unitNumber: 1,
     instructions:
-      "One graded spoken response. Show that you can stand grounded and speak with a steady, confident presence.",
+      "Three deeper reflections to close the unit. Be candid — the unflattering version is the useful one.",
     prompts: [
       {
         mode: "spoken",
         prompt:
-          "Record a 90-second talk explaining something you love and why. Stand up if you can. The focus of this test is presence and composure: grounded posture, steady breath, calm pace, and a warm connection to your listener.",
+          "What are you actually chasing in life? Include the parts that feel a little embarrassing to admit out loud.",
+        targetSeconds: 75,
+        topicCode: "1.5",
+        guidance: "Notice where you soften it or laugh it off. That's the spot.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "Forget your salary — what makes you valuable, in your own eyes? What's the currency you measure your worth in?",
+        targetSeconds: 60,
+        topicCode: "1.6",
+        guidance: "Listen for the word 'because.'",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "Tell the story of how you got to where you are now. Whatever shape it naturally takes.",
         targetSeconds: 90,
-        topicCode: "1.4",
-        rubric:
-          "Score content on clarity and a simple arc; score delivery on calm pacing, audible projection, minimal rushing, and steady presence.",
-        guidance:
-          "Plant your feet, open your chest so you can breathe, and resist the urge to speed up.",
+        topicCode: "1.7",
+        guidance: "Afterward, notice what genre your story turned out to be.",
       },
     ],
   },
   {
     kind: "homework",
-    title: "Unit 2 Homework — Build the skeleton",
+    title: "Unit 2 · Your map of the world",
     unitNumber: 2,
     instructions:
-      "Practice structuring a message: a strong opening, then a short talk with a clear throughline.",
+      "Four reflections about how you see reality and your place in it. Say the version you actually live by, not the one that sounds wise.",
     prompts: [
       {
         mode: "spoken",
         prompt:
-          "Record just an opening — about 30 seconds — that hooks the audience for a talk on any topic you choose. Use a story, a surprising fact, a question, or a bold claim, then preview where you're going.",
-        targetSeconds: 35,
-        topicCode: "2.2",
-        rubric:
-          "Reward an attention-earning hook in the first sentences and a quick orienting preview. Penalize apologizing or throat-clearing openings.",
-        guidance: "Write the hook last but rehearse it most. Avoid 'Um, today I'll talk about...'.",
+          "How does the world actually look to you? Opportunity or threat, order or chaos, abundant or scarce — describe your default read on reality.",
+        targetSeconds: 75,
+        topicCode: "2.1",
+        guidance: "Describe how it looks, not how it's supposed to look.",
       },
       {
         mode: "spoken",
         prompt:
-          "Record a 90-second mini-speech with a clear open, body, and close on a topic you care about. Make sure one central idea (your throughline) runs through the whole thing.",
-        targetSeconds: 90,
+          "Where do you locate yourself — central to your world, the main character, or more peripheral, in the background of everyone else's story?",
+        targetSeconds: 60,
+        topicCode: "2.2",
+        guidance: "The felt sense matters more than the modest answer.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "Deep down, is the world friendly, hostile, or indifferent toward you? Answer with the one you actually live by.",
+        targetSeconds: 60,
         topicCode: "2.3",
-        rubric:
-          "Score content on a visible three-part structure and a single clear throughline every point serves; score delivery on pace and clarity.",
+        guidance: "Watch for the gap between what you say and how you behave.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "What do you find is wrong with most other people? Be candid about what reliably irritates you.",
+        targetSeconds: 60,
+        topicCode: "2.4",
+        guidance: "Mild dislike is taste; outrage is personal.",
       },
     ],
   },
   {
     kind: "test",
-    title: "Unit 2 Test — A structured message",
+    title: "Unit 2 · Cause and credit",
     unitNumber: 2,
     instructions:
-      "One graded spoken response demonstrating full structure, support, and a sticky close.",
+      "Three reflections on what's wrong with you, how much you control, and how you explain your wins and losses.",
     prompts: [
       {
         mode: "spoken",
         prompt:
-          "Record a 2-minute speech that argues for one idea you believe. Open with a hook, make two or three points with at least one concrete example or short story, use transitions between them, and finish with a memorable closing line.",
-        targetSeconds: 120,
+          "What do you think is wrong with you? Say it as plainly as you can manage today.",
+        targetSeconds: 75,
+        topicCode: "2.5",
+        guidance:
+          "Notice if it's accurate, inherited harshness, or strategic humility.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "How much control do you feel you have over how your life goes? Answer from how you actually react when something goes wrong.",
+        targetSeconds: 60,
+        topicCode: "2.6",
+        guidance: "Do you scan for what you could've done, or for who did this?",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "Talk us through a recent win and a recent setback — and who or what you credit for each.",
+        targetSeconds: 75,
         topicCode: "2.7",
-        rubric:
-          "Score content on hook, throughline, supported points, clear transitions, and a strong close; score delivery on pace, pauses, and clarity.",
-        guidance: "Draft the body first, then the open and close. Rehearse the final line until you can stop clean.",
+        guidance: "The asymmetry between the two is the real lesson.",
       },
     ],
   },
   {
     kind: "homework",
-    title: "Unit 3 Homework — Delivery lab",
+    title: "Unit 3 · The people around you",
     unitNumber: 3,
     instructions:
-      "Focus on how you say it: pace and pauses in a spoken drill, plus a written reflection on your rehearsal process.",
+      "Four reflections about how you relate to others — those you need, those who need you, and what you show versus hide.",
     prompts: [
       {
         mode: "spoken",
         prompt:
-          "Record a 75-second talk on any topic, focusing entirely on pace and the pause. Deliberately slow down, and use at least two intentional pauses to emphasize key points instead of filling the silence.",
+          "How are you with the people you depend on — for love, money, approval, opportunity? Do you ask easily, or avoid needing anyone?",
         targetSeconds: 75,
         topicCode: "3.1",
-        rubric:
-          "Reward a controlled, unhurried pace (roughly 110-160 wpm), deliberate pauses around key points, and low filler usage. Score content lightly.",
-        guidance: "Where you'd normally say 'um', pause silently instead. Let the silence work.",
+        guidance: "Notice how it feels to owe someone, or to need more.",
       },
       {
-        mode: "written",
+        mode: "spoken",
         prompt:
-          "Describe how you rehearsed for your recordings so far. Did you practice out loud and on your feet? Did you record yourself? What is one specific habit (fillers, pace, eye contact) you want to target next, and how will you practice it?",
-        topicCode: "3.7",
-        rubric:
-          "Reward honest, specific reflection on rehearsal method and a concrete, targeted plan for one improvement.",
+          "How are you with the people who depend on you? Be honest about where it's generosity and where it might be control or a need to be needed.",
+        targetSeconds: 75,
+        topicCode: "3.2",
+        guidance:
+          "How do you feel when someone stops needing you? That's the tell.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "What impression do you most want to make on people? And how hard do you work to maintain it?",
+        targetSeconds: 60,
+        topicCode: "3.3",
+        guidance: "We rarely manage an image we already trust we have.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "What do you hope people never notice about you? Go to whatever depth you choose — even describing its shape is real work.",
+        targetSeconds: 60,
+        topicCode: "3.4",
+        guidance: "You stay in control of how far you go here.",
       },
     ],
   },
   {
     kind: "test",
-    title: "Unit 3 Test — Command of delivery",
+    title: "Unit 3 · Friction and comparison",
     unitNumber: 3,
     instructions:
-      "One graded spoken response judged primarily on delivery: pace, vocal variety, and minimal fillers.",
+      "Three reflections on conflict, comparison, and what you give versus hold back.",
     prompts: [
       {
         mode: "spoken",
         prompt:
-          "Record a 2-minute speech on a topic of your choice, demonstrating strong delivery: varied pace and pitch, deliberate pauses, vocal emphasis on key words, and as few filler words as you can manage.",
-        targetSeconds: 120,
-        topicCode: "3.2",
-        rubric:
-          "Weight delivery heavily: vocal variety, controlled pace, purposeful pauses, low filler rate, and emphasis on key words. Score content on basic clarity and structure.",
-        guidance: "Let your voice do what the words mean. Soften, sharpen, slow down for weight.",
+          "How do you handle conflict — and what do you find yourself fighting about, again and again?",
+        targetSeconds: 75,
+        topicCode: "3.5",
+        guidance: "Are you trying to be right, to be safe, to win, or to resolve?",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "Who do you measure yourself against? Be specific, and be honest about what the comparison is really about.",
+        targetSeconds: 60,
+        topicCode: "3.6",
+        guidance: "Follow the pang of envy — it's precise information.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "What do you give freely, and what do you hold back — your time, money, praise, affection, honesty? And, if you can, why?",
+        targetSeconds: 75,
+        topicCode: "3.7",
+        guidance: "The withholding is the tell. Check the private ledger.",
       },
     ],
   },
   {
     kind: "homework",
-    title: "Unit 4 Homework — Persuade and improvise",
+    title: "Unit 4 · Confidence and its mask",
     unitNumber: 4,
     instructions:
-      "Two spoken drills: a prepared persuasive pitch and a true impromptu response.",
+      "Four reflections moving into the core: where your confidence is real, where it's performed, your deepest insecurity, and what you're truly best at.",
     prompts: [
       {
         mode: "spoken",
         prompt:
-          "Record a 90-second persuasive pitch asking your audience to take one specific action. Use all three appeals: establish your credibility (ethos), connect to their values or emotions (pathos), and give a clear reason or evidence (logos). End with a concrete ask.",
-        targetSeconds: 90,
-        topicCode: "4.2",
-        rubric:
-          "Reward a clear persuasive goal, visible use of ethos, pathos, and logos, handling of at least an implied objection, and a concrete call to action.",
+          "Where is your confidence the real, earned thing? Describe an area where you're quietly sure of yourself — and how you know it's earned.",
+        targetSeconds: 60,
+        topicCode: "4.1",
+        guidance: "Real confidence is calm. Notice if you sound different.",
       },
       {
         mode: "spoken",
         prompt:
-          "Impromptu: without writing a script, hit record and speak for about 60 seconds answering 'What is something you changed your mind about, and why?' Use a quick framework (Point, Reason, Example, Point) to stay organized.",
+          "Where is your confidence more of a performance — bravado covering a doubt underneath?",
         targetSeconds: 60,
-        topicCode: "4.5",
-        rubric:
-          "Reward organized impromptu structure (a clear point with one example), composure, and a clean ending. Be lenient on polish; reward focus over rambling.",
-        guidance: "Pause and breathe before you start. Make one point well rather than saying everything.",
+        topicCode: "4.2",
+        guidance: "Performed confidence tends to be loud and easily rattled.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "Name your deepest insecurity as plainly as you can today. Go only as far as you choose — even an approximate version counts.",
+        targetSeconds: 75,
+        topicCode: "4.3",
+        guidance: "Naming a fear in ordinary words tends to shrink it.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "What are you genuinely best at? Say it without flinching, hedging, or apologizing.",
+        targetSeconds: 60,
+        topicCode: "4.4",
+        guidance: "Watch the urge to immediately qualify or deflect.",
       },
     ],
   },
   {
     kind: "test",
-    title: "Unit 4 Test — The persuasive speech",
+    title: "Unit 4 · Distinct and typical",
     unitNumber: 4,
     instructions:
-      "One graded persuasive speech integrating structure, support, delivery, and the three appeals.",
+      "Three reflections on what makes you different, where you're ordinary, and the central conflict beneath it all.",
     prompts: [
       {
         mode: "spoken",
         prompt:
-          "Record a 2-minute persuasive speech on an issue you care about. Open with a hook, build a reasoned case with evidence and at least one story, address the strongest counterargument, and close with a clear call to action. Deliver it with controlled pace and vocal variety.",
-        targetSeconds: 120,
-        topicCode: "4.1",
-        rubric:
-          "Score content on persuasive structure, balanced ethos/pathos/logos, evidence, and handling an objection; score delivery on pace, variety, pauses, and low fillers.",
-        guidance: "Meet the audience where they are before asking them to move.",
+          "How are you genuinely unlike the people around you? Look for the unlikely combination, not a single superpower.",
+        targetSeconds: 60,
+        topicCode: "4.5",
+        guidance: "Often it's the thing you assume is normal.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "Now the mirror: how are you utterly typical — standard-issue, running the same patterns as everyone else?",
+        targetSeconds: 60,
+        topicCode: "4.6",
+        guidance: "Seeing your own clichés clearly is maturity, not failure.",
+      },
+      {
+        mode: "spoken",
+        prompt:
+          "Try to name your primary conflict — the central tension your life seems organized around resolving. Take your time.",
+        targetSeconds: 90,
+        topicCode: "4.7",
+        guidance: "Look for the shape that repeats in different clothes.",
       },
     ],
   },
   {
     kind: "capstone",
-    title: "Capstone — Your complete speech",
+    title: "Capstone · The full profile",
     unitNumber: 4,
     instructions:
-      "The final assignment: one complete, polished speech that brings together everything from the course.",
+      "The final reflection. Bring the whole arc together into one honest self-portrait. After you submit, your cumulative profile and primary conflict will be assembled across everything you've recorded.",
     prompts: [
       {
         mode: "spoken",
         prompt:
-          "Record a 2.5–3 minute speech on a topic you genuinely care about. It can inform or persuade. Bring everything together: a hook that earns attention, a clear throughline, two or three supported points with at least one concrete example or story, controlled delivery (measured pace, intentional pauses, vocal variety, few fillers), and a closing that lands the message cleanly.",
-        targetSeconds: 165,
+          "This is the synthesis. In your own words, who are you — really? Draw together everything from the course: how you see yourself and the world, how you relate to others, where your confidence is real and where it isn't, your insecurity, your distinctiveness, and your primary conflict. Contradictions included. Give us the honest, full portrait.",
+        targetSeconds: 180,
         topicCode: "4.8",
-        rubric:
-          "Hold this to the highest standard of the course. Score content on goal, hook, throughline, supported points, story, and close; score delivery on pace, pauses, vocal variety, filler control, and overall presence. Give specific, encouraging, actionable feedback.",
         guidance:
-          "Choose your topic early, draft the body first, rehearse out loud on the clock, and record at least one practice run before submitting.",
+          "Not a highlight reel and not a confession — an honest portrait. What's finally true that you can say plainly?",
       },
     ],
   },
@@ -1016,7 +951,7 @@ export async function seedSpeakingIfEmpty(): Promise<void> {
     .limit(1);
   if (existing.length > 0) return;
 
-  logger.info("Seeding speaking course content");
+  logger.info("Seeding KnowThySelf course content");
 
   const topicIdByCode = new Map<string, number>();
 
@@ -1074,5 +1009,5 @@ export async function seedSpeakingIfEmpty(): Promise<void> {
     }
   }
 
-  logger.info("Speaking course content seeded");
+  logger.info("KnowThySelf course content seeded");
 }

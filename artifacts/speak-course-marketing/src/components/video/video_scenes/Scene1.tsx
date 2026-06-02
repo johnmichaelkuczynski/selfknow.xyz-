@@ -6,37 +6,38 @@ export function Scene1() {
 
   useEffect(() => {
     const timers = [
-      setTimeout(() => setPhase(1), 300), // "Most speaking courses..."
-      setTimeout(() => setPhase(2), 2000), // "Podium grades what you SAY."
-      setTimeout(() => setPhase(3), 3500), // exit
+      setTimeout(() => setPhase(1), 500),  // "You think you know..."
+      setTimeout(() => setPhase(2), 2200), // "But how well..."
+      setTimeout(() => setPhase(3), 4000), // exit
     ];
     return () => timers.forEach(t => clearTimeout(t));
   }, []);
 
   return (
     <motion.div 
-      className="absolute inset-0 flex flex-col items-center justify-center text-center px-[10vw]"
-      initial={{ opacity: 0, scale: 1.1 }}
+      className="absolute inset-0 flex flex-col items-center justify-center text-center px-[10vw] z-10"
+      initial={{ opacity: 0, scale: 1.05 }}
       animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
-      transition={{ duration: 0.8 }}
+      exit={{ opacity: 0, scale: 0.95, filter: 'blur(10px)' }}
+      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
     >
       <motion.p 
-        className="text-[3vw] text-[var(--color-text-secondary)] font-medium mb-[2vh]"
+        className="text-[2.5vw] text-[var(--color-text-secondary)] font-body font-light mb-[2vh]"
         initial={{ opacity: 0, y: 20 }}
         animate={phase >= 1 ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+        transition={{ duration: 1, ease: "easeOut" }}
       >
-        Most speaking courses grade what you write.
+        You spend every day with yourself.
       </motion.p>
       
       <motion.div
-        initial={{ opacity: 0, y: 40, scale: 0.9 }}
-        animate={phase >= 2 ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 40, scale: 0.9 }}
-        transition={{ type: "spring", stiffness: 200, damping: 20 }}
+        initial={{ opacity: 0, y: 40, filter: 'blur(8px)' }}
+        animate={phase >= 2 ? { opacity: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, y: 40, filter: 'blur(8px)' }}
+        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
       >
-        <h1 className="text-[6vw] font-display font-bold leading-tight">
-          Podium grades<br/>what you <span className="text-[var(--color-accent)] italic">SAY.</span>
+        <h1 className="text-[6.5vw] font-display text-[var(--color-secondary)] font-normal leading-tight">
+          But how well do you<br/>
+          <span className="italic text-[var(--color-accent)]">truly</span> know your own mind?
         </h1>
       </motion.div>
     </motion.div>

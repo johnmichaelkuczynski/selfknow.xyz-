@@ -19,8 +19,6 @@ export interface SpeakingAttempt {
   /** @nullable */
   kind?: string | null;
   status: SpeakingAttemptStatus;
-  /** @nullable */
-  overallScore?: number | null;
   startedAt: Date;
   /** @nullable */
   submittedAt?: Date | null;

@@ -11,7 +11,7 @@ tags:
   - name: health
     description: Health operations
   - name: speaking
-    description: Public-speaking course content, spoken assignments, and evaluation
+    description: Self-knowledge course content, spoken reflections, and candid analysis
   - name: Storage
     description: Object storage upload and serving endpoints
 paths:
@@ -180,7 +180,7 @@ paths:
     post:
       operationId: submitSpeakingResponse
       tags: [ speaking ]
-      summary: Submit one response (spoken or written); transcribes and evaluates it
+      summary: Submit one response (spoken or written); transcribes and analyzes it
       parameters:
         - name: attemptId
           in: path
@@ -194,7 +194,7 @@ paths:
               $ref: "#/components/schemas/SpeakingResponseInput"
       responses:
         "200":
-          description: Graded response
+          description: Analyzed response
           content:
             application/json:
               schema:
@@ -212,7 +212,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "502":
-          description: Evaluation upstream failure
+          description: Analysis upstream failure
           content:
             application/json:
               schema:
@@ -222,7 +222,7 @@ paths:
     post:
       operationId: finalizeSpeakingAttempt
       tags: [ speaking ]
-      summary: Finalize an attempt and roll up the overall score
+      summary: Finalize an attempt
       parameters:
         - name: attemptId
           in: path
@@ -254,6 +254,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SpeakingProgress"
+
+  /speaking/profile:
+    get:
+      operationId: getSpeakingProfile
+      tags: [ speaking ]
+      summary: The cumulative self-knowledge profile assembled across all answers
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpeakingProfile"
 
   /storage/uploads/request-url:
     post:
@@ -424,7 +437,6 @@ components:
         status:
           type: string
           enum: [ not_started, in_progress, submitted ]
-        bestScore: { type: [ "number", "null" ] }
         lastAttemptId: { type: [ "integer", "null" ] }
 
     SpeakingAssignment:
@@ -512,7 +524,7 @@ components:
           enum: [ spoken, written ]
         status:
           type: string
-          enum: [ pending, graded, failed ]
+          enum: [ pending, analyzed, failed ]
         textAnswer: { type: [ "string", "null" ] }
         recordingObjectPath: { type: [ "string", "null" ] }
         mediaKind:
@@ -524,19 +536,13 @@ components:
           oneOf:
             - $ref: "#/components/schemas/SpeakingMetrics"
             - type: "null"
-        contentScore: { type: [ "number", "null" ] }
-        deliveryScore: { type: [ "number", "null" ] }
-        overallScore: { type: [ "number", "null" ] }
-        grade: { type: [ "string", "null" ] }
-        summary: { type: [ "string", "null" ] }
-        whatWorked:
-          type: array
-          items: { type: string }
-        whatToFix:
+        headline: { type: [ "string", "null" ] }
+        interpretation: { type: [ "string", "null" ] }
+        observations:
           type: array
           items: { type: string }
         errorMessage: { type: [ "string", "null" ] }
-        gradedAt: { type: [ "string", "null" ], format: date-time }
+        analyzedAt: { type: [ "string", "null" ], format: date-time }
 
     SpeakingAttempt:
       type: object
@@ -550,7 +556,6 @@ components:
         status:
           type: string
           enum: [ in_progress, submitted ]
-        overallScore: { type: [ "number", "null" ] }
         startedAt: { type: string, format: date-time }
         submittedAt: { type: [ "string", "null" ], format: date-time }
         prompts:
@@ -574,7 +579,6 @@ components:
         status:
           type: string
           enum: [ in_progress, submitted ]
-        overallScore: { type: [ "number", "null" ] }
         startedAt: { type: string, format: date-time }
         submittedAt: { type: [ "string", "null" ], format: date-time }
 
@@ -601,18 +605,16 @@ components:
         title: { type: string }
         completed: { type: integer }
         total: { type: integer }
-        averageScore: { type: [ "number", "null" ] }
 
     SpeakingTopicProgress:
       type: object
-      required: [ topicId, title, unitNumber, responses, gradedResponses ]
+      required: [ topicId, title, unitNumber, responses, analyzedResponses ]
       properties:
         topicId: { type: integer }
         title: { type: string }
         unitNumber: { type: integer }
         responses: { type: integer }
-        gradedResponses: { type: integer }
-        averageScore: { type: [ "number", "null" ] }
+        analyzedResponses: { type: integer }
 
     SpeakingActivityItem:
       type: object
@@ -622,7 +624,6 @@ components:
         title: { type: string }
         kind: { type: string }
         at: { type: string, format: date-time }
-        score: { type: [ "number", "null" ] }
         unitNumber: { type: [ "integer", "null" ] }
 
     SpeakingProgress:
@@ -632,6 +633,7 @@ components:
           totalAssignments,
           completedAssignments,
           totalAttempts,
+          answersAnalyzed,
           units,
           topics,
           recent
@@ -640,10 +642,7 @@ components:
         totalAssignments: { type: integer }
         completedAssignments: { type: integer }
         totalAttempts: { type: integer }
-        averageScore: { type: [ "number", "null" ] }
-        averageContent: { type: [ "number", "null" ] }
-        averageDelivery: { type: [ "number", "null" ] }
-        bestScore: { type: [ "number", "null" ] }
+        answersAnalyzed: { type: integer }
         units:
           type: array
           items:
@@ -656,6 +655,27 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SpeakingActivityItem"
+
+    SpeakingProfileDimension:
+      type: object
+      required: [ key, label, reading ]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        reading: { type: string }
+
+    SpeakingProfile:
+      type: object
+      required: [ evidenceCount, dimensions, synthesis, primaryConflict, updatedAt ]
+      properties:
+        evidenceCount: { type: integer }
+        dimensions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpeakingProfileDimension"
+        synthesis: { type: [ "string", "null" ] }
+        primaryConflict: { type: [ "string", "null" ] }
+        updatedAt: { type: [ "string", "null" ], format: date-time }
 
     HealthStatus:
       type: object

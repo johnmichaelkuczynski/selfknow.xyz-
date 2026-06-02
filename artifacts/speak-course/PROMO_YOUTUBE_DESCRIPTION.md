@@ -1,58 +1,58 @@
-# Podium — Public Speaking Studio · Promo Video YouTube Description
+# 🪞 KnowThySelf — Voice-Powered Self-Knowledge · Promo Video YouTube Description
 
 ---
 
 ## Title
 
-Podium — The AI Public Speaking Course That Grades How You Actually Speak
+KnowThySelf — The AI That Listens to How You Answer and Tells You Something True
 
 ## Short Title (alt, < 70 chars)
 
-Podium: AI Public Speaking Coach That Listens to How You Speak
+KnowThySelf: Answer Out Loud, Get an Honest Read of Who You Are
 
 ---
 
 ## Description
 
-Stop reading about public speaking. Start doing it — out loud, on the record, and measured.
+Stop journaling the person you wish you were. Answer honest questions out loud — and let an AI tell you something true.
 
-Podium is a four-week college public speaking course that's taught, drilled, and graded entirely by AI — with most assignments performed at the mic instead of typed. Read the lecture, step up to a prompt, record your spoken answer, and get coached on both *what* you said and *how* you said it.
+KnowThySelf is a four-unit, self-paced course in self-knowledge. You read a short lesson, sit with a probing question, record your spoken answer, and get a candid, perceptive reading of what your answer — and the *way* you gave it — actually reveals about you.
 
-Every recording is transcribed automatically and scored on two dimensions — content and delivery — with real metrics pulled straight from your voice: words per minute, filler-word rate, pauses, pace variation, and fluency. No vibes. Just a coach's note you can act on before your next take.
+Every recording is transcribed automatically and read on two levels: *what* you said, and *how* you said it. Pace, pauses, filler words, and where your voice tightens are read as tells — evidence of where the discomfort or conviction lives — never as a score. This isn't a grader and it isn't a flatterer. It's a mirror that talks back honestly.
 
 ▶ What you get:
-• A full month of public speaking — 29 topics across four units, from managing nerves to a capstone speech
-• Spoken-first homework and tests — record audio or video right in the browser
-• A two-dimensional grade — content and delivery scored separately, then blended into an overall mark
-• Delivery metrics from the audio — WPM, filler words, pauses, fluency, and pace variation
-• Written reflections where they fit — audience analysis and rehearsal planning, graded on content
-• Live progress analytics — per-unit mastery, best scores, and a recent-activity feed
-• Fail-loud grading — if the AI can't grade it honestly, it tells you instead of faking a score
+• A full month of self-inquiry — 29 topics across four units: the self you present, how you see the world, how you relate to others, and confidence and its mask
+• Spoken-first answers — record audio or video right in the browser, no typing required
+• A candid reading of every answer — one sharp headline, an honest interpretation, and concrete tells tied to your actual words
+• Delivery read as evidence — pace, pauses, filler words, and fluency interpreted as where the truth lives
+• A cumulative portrait that builds — nine dimensions of who you are, synthesized from your whole body of answers and sharpened as you go
+• A capstone that names your primary conflict — the one tension running underneath everything
+• Fail-loud honesty — if the AI can't read it for real, it tells you instead of faking it
 
-Podium is where the lecture, the prompt, the microphone, and the coach all live in one room.
+KnowThySelf is where the question, the microphone, and an honest mirror all live in one room.
 
-Get measurably better at speaking — week over week, take after take.
+Get to know yourself — answer by answer, take after take.
 
 ---
 
 ## Chapters (adjust timestamps to the final cut)
 
-0:00 — The problem: speaking courses that never let you speak
-0:08 — Meet Podium
-0:18 — Record your answer at the mic
-0:30 — Two-dimensional coaching grade: content + delivery
-0:42 — Delivery metrics straight from your voice
-0:52 — Track your progress over the month
-1:00 — Podium — step up to the mic
+0:00 — You spend every day with yourself
+0:08 — Meet KnowThySelf
+0:18 — Answer an honest question at the mic
+0:30 — A candid reading of what you really said
+0:42 — A portrait that builds across nine dimensions
+0:52 — The capstone names your primary conflict
+1:00 — KnowThySelf — a mirror that talks back
 
 ---
 
 ## Tags
 
-public speaking, public speaking course, AI coach, speech coaching, presentation skills, communication skills, AI grading, speech feedback, filler words, vocal delivery, online course, edtech, learn to speak, confidence, rhetoric, Podium
+self-knowledge, self-discovery, self-reflection, voice journaling, AI reflection, introspection, personal growth, know thyself, self-awareness, journaling app, AI self-discovery, voice course, online course, edtech, identity, self-inquiry, KnowThySelf
 
 ---
 
 ## Hashtags
 
-#PublicSpeaking #SpeechCoach #AICoach #PresentationSkills #CommunicationSkills #EdTech #LearnToSpeak #Podium
+#KnowThySelf #SelfKnowledge #SelfDiscovery #Introspection #PersonalGrowth #SelfAwareness #VoiceJournaling #EdTech

@@ -13,14 +13,7 @@ export interface SpeakingProgress {
   totalAssignments: number;
   completedAssignments: number;
   totalAttempts: number;
-  /** @nullable */
-  averageScore?: number | null;
-  /** @nullable */
-  averageContent?: number | null;
-  /** @nullable */
-  averageDelivery?: number | null;
-  /** @nullable */
-  bestScore?: number | null;
+  answersAnalyzed: number;
   units: SpeakingUnitProgress[];
   topics: SpeakingTopicProgress[];
   recent: SpeakingActivityItem[];

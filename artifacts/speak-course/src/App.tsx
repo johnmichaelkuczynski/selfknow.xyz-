@@ -13,6 +13,7 @@ import AssignmentDetail from "@/pages/AssignmentDetail";
 import AttemptsList from "@/pages/AttemptsList";
 import AttemptRunner from "@/pages/AttemptRunner";
 import Progress from "@/pages/Progress";
+import Profile from "@/pages/Profile";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +28,7 @@ function Router() {
         <Route path="/assignments/:assignmentId" component={AssignmentDetail} />
         <Route path="/attempts" component={AttemptsList} />
         <Route path="/attempts/:attemptId" component={AttemptRunner} />
+        <Route path="/profile" component={Profile} />
         <Route path="/progress" component={Progress} />
         <Route component={NotFound} />
       </Switch>

@@ -3,8 +3,9 @@ import { useRoute } from "wouter";
 import { getGetSpeakingUnitQueryKey } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { BookOpen, Mic2, ArrowRight } from "lucide-react";
+import { kindLabel } from "@/lib/utils";
 
 export default function UnitView() {
   const [, params] = useRoute("/units/:unitNumber");
@@ -55,7 +56,7 @@ export default function UnitView() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="space-y-4">
           <h2 className="text-2xl font-serif font-semibold flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-primary" /> Lectures
+            <BookOpen className="w-6 h-6 text-primary" /> Lessons
           </h2>
           {unit.lectures.map((lecture) => (
             <Link key={lecture.id} href={`/lectures/${lecture.id}`}>
@@ -77,7 +78,7 @@ export default function UnitView() {
 
         <div className="space-y-4">
           <h2 className="text-2xl font-serif font-semibold flex items-center gap-2">
-            <Mic2 className="w-6 h-6 text-secondary" /> Assignments
+            <Mic2 className="w-6 h-6 text-secondary" /> Sessions
           </h2>
           {unit.assignments.map((assignment) => (
             <Link key={assignment.id} href={`/assignments/${assignment.id}`}>
@@ -85,13 +86,12 @@ export default function UnitView() {
                 <CardContent className="p-4">
                   <div className="flex justify-between items-start mb-2">
                     <div className="font-medium group-hover:text-secondary transition-colors">{assignment.title}</div>
-                    <div className="px-2 py-1 text-xs rounded-full bg-muted text-muted-foreground capitalize">
-                      {assignment.kind}
+                    <div className="px-2 py-1 text-xs rounded-full bg-muted text-muted-foreground">
+                      {kindLabel(assignment.kind)}
                     </div>
                   </div>
                   <div className="flex items-center gap-4 text-xs text-muted-foreground mt-3">
-                    <div>{assignment.promptCount} Prompts</div>
-                    <div className="capitalize">{assignment.mode} Mode</div>
+                    <div>{assignment.promptCount} Prompt{assignment.promptCount === 1 ? '' : 's'}</div>
                     <div className={`font-medium ${assignment.status === 'submitted' ? 'text-green-600' : assignment.status === 'in_progress' ? 'text-secondary' : ''}`}>
                       {assignment.status.replace('_', ' ')}
                     </div>

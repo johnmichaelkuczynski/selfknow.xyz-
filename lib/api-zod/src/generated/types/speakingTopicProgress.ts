@@ -11,7 +11,5 @@ export interface SpeakingTopicProgress {
   title: string;
   unitNumber: number;
   responses: number;
-  gradedResponses: number;
-  /** @nullable */
-  averageScore?: number | null;
+  analyzedResponses: number;
 }

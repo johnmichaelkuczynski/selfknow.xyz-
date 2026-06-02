@@ -27,6 +27,7 @@ import type {
   SpeakingAttemptSummary,
   SpeakingLecture,
   SpeakingOverview,
+  SpeakingProfile,
   SpeakingProgress,
   SpeakingResponse,
   SpeakingResponseInput,
@@ -665,7 +666,7 @@ export const getSubmitSpeakingResponseUrl = (attemptId: number,) => {
 }
 
 /**
- * @summary Submit one response (spoken or written); transcribes and evaluates it
+ * @summary Submit one response (spoken or written); transcribes and analyzes it
  */
 export const submitSpeakingResponse = async (attemptId: number,
     speakingResponseInput: SpeakingResponseInput, options?: RequestInit): Promise<SpeakingResponse> => {
@@ -715,7 +716,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SubmitSpeakingResponseMutationError = ErrorType<ErrorEnvelope>
 
     /**
- * @summary Submit one response (spoken or written); transcribes and evaluates it
+ * @summary Submit one response (spoken or written); transcribes and analyzes it
  */
 export const useSubmitSpeakingResponse = <TError = ErrorType<ErrorEnvelope>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitSpeakingResponse>>, TError,{attemptId: number;data: BodyType<SpeakingResponseInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -737,7 +738,7 @@ export const getFinalizeSpeakingAttemptUrl = (attemptId: number,) => {
 }
 
 /**
- * @summary Finalize an attempt and roll up the overall score
+ * @summary Finalize an attempt
  */
 export const finalizeSpeakingAttempt = async (attemptId: number, options?: RequestInit): Promise<SpeakingAttempt> => {
 
@@ -785,7 +786,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type FinalizeSpeakingAttemptMutationError = ErrorType<ErrorEnvelope>
 
     /**
- * @summary Finalize an attempt and roll up the overall score
+ * @summary Finalize an attempt
  */
 export const useFinalizeSpeakingAttempt = <TError = ErrorType<ErrorEnvelope>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof finalizeSpeakingAttempt>>, TError,{attemptId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -863,6 +864,83 @@ export function useGetSpeakingProgress<TData = Awaited<ReturnType<typeof getSpea
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetSpeakingProgressQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetSpeakingProfileUrl = () => {
+
+
+
+
+  return `/api/speaking/profile`
+}
+
+/**
+ * @summary The cumulative self-knowledge profile assembled across all answers
+ */
+export const getSpeakingProfile = async ( options?: RequestInit): Promise<SpeakingProfile> => {
+
+  return customFetch<SpeakingProfile>(getGetSpeakingProfileUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSpeakingProfileQueryKey = () => {
+    return [
+    `/api/speaking/profile`
+    ] as const;
+    }
+
+
+export const getGetSpeakingProfileQueryOptions = <TData = Awaited<ReturnType<typeof getSpeakingProfile>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpeakingProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSpeakingProfileQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSpeakingProfile>>> = ({ signal }) => getSpeakingProfile({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSpeakingProfile>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSpeakingProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getSpeakingProfile>>>
+export type GetSpeakingProfileQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary The cumulative self-knowledge profile assembled across all answers
+ */
+
+export function useGetSpeakingProfile<TData = Awaited<ReturnType<typeof getSpeakingProfile>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpeakingProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSpeakingProfileQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

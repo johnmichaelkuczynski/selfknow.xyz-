@@ -18,7 +18,5 @@ export interface SpeakingAssignmentSummary {
   promptCount: number;
   status: SpeakingAssignmentSummaryStatus;
   /** @nullable */
-  bestScore?: number | null;
-  /** @nullable */
   lastAttemptId?: number | null;
 }

@@ -3,7 +3,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress as ProgressBar } from "@/components/ui/progress";
 import { format } from "date-fns";
-import { Trophy, Target, Activity } from "lucide-react";
+import { Eye, Mic2, Activity } from "lucide-react";
+import { kindLabel } from "@/lib/utils";
 
 export default function Progress() {
   const { data: progress, isLoading, error } = useGetSpeakingProgress({
@@ -43,10 +44,10 @@ export default function Progress() {
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
         <h1 className="text-4xl font-serif font-bold text-foreground">
-          Performance Analytics
+          Your Journey
         </h1>
         <p className="text-muted-foreground mt-2 text-lg">
-          Track your growth as a speaker.
+          How much of yourself you've put on the record so far.
         </p>
       </div>
 
@@ -54,21 +55,21 @@ export default function Progress() {
         <Card className="border-t-4 border-primary">
           <CardContent className="p-6">
             <div className="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-2">
-              <Target className="w-4 h-4" /> Average Score
+              <Eye className="w-4 h-4" /> Answers Read
             </div>
             <div className="text-3xl font-bold">
-              {progress.averageScore ? Math.round(progress.averageScore) : '-'}
+              {progress.answersAnalyzed}
             </div>
           </CardContent>
         </Card>
-        
+
         <Card className="border-t-4 border-secondary">
           <CardContent className="p-6">
             <div className="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-2">
-              <Trophy className="w-4 h-4" /> Best Score
+              <Mic2 className="w-4 h-4" /> Reflections
             </div>
             <div className="text-3xl font-bold">
-              {progress.bestScore ? Math.round(progress.bestScore) : '-'}
+              {progress.totalAttempts}
             </div>
           </CardContent>
         </Card>
@@ -76,7 +77,7 @@ export default function Progress() {
         <Card className="border-t-4 border-muted-foreground">
           <CardContent className="p-6">
             <div className="text-sm font-medium text-muted-foreground mb-2">
-              Assignments
+              Sessions
             </div>
             <div className="text-3xl font-bold">
               {progress.completedAssignments} <span className="text-lg font-normal text-muted-foreground">/ {progress.totalAssignments}</span>
@@ -87,10 +88,10 @@ export default function Progress() {
         <Card className="border-t-4 border-muted-foreground">
           <CardContent className="p-6">
             <div className="text-sm font-medium text-muted-foreground mb-2">
-              Total Attempts
+              Completion
             </div>
             <div className="text-3xl font-bold">
-              {progress.totalAttempts}
+              {completionPercent}<span className="text-lg font-normal text-muted-foreground">%</span>
             </div>
           </CardContent>
         </Card>
@@ -100,7 +101,7 @@ export default function Progress() {
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Unit Mastery</CardTitle>
+              <CardTitle>Units Explored</CardTitle>
             </CardHeader>
             <CardContent className="space-y-8">
               {progress.units.map(unit => {
@@ -112,15 +113,15 @@ export default function Progress() {
                         <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider mr-2">Unit {unit.unitNumber}</span>
                         <span className="font-semibold">{unit.title}</span>
                       </div>
-                      <div className="text-sm font-medium">
-                        {unit.averageScore ? `${Math.round(unit.averageScore)} avg` : 'No score'}
+                      <div className="text-sm font-medium text-muted-foreground">
+                        {unit.completed} / {unit.total}
                       </div>
                     </div>
                     <div className="relative pt-1">
                       <ProgressBar value={percent} className="h-2" />
                     </div>
                     <div className="text-xs text-muted-foreground text-right">
-                      {unit.completed} of {unit.total} assignments
+                      {unit.completed} of {unit.total} sessions complete
                     </div>
                   </div>
                 );
@@ -130,16 +131,14 @@ export default function Progress() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Topic Mastery</CardTitle>
+              <CardTitle>Topics Examined</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-5">
                 {progress.topics.map(topic => {
                   const attempted = topic.responses > 0;
-                  const percent = attempted
-                    ? topic.averageScore != null
-                      ? topic.averageScore
-                      : 0
+                  const percent = attempted && topic.responses > 0
+                    ? (topic.analyzedResponses / topic.responses) * 100
                     : 0;
                   return (
                     <div key={topic.topicId} className="space-y-1.5">
@@ -150,9 +149,7 @@ export default function Progress() {
                         </div>
                         <div className="text-xs font-medium shrink-0 text-muted-foreground">
                           {attempted
-                            ? topic.averageScore != null
-                              ? `${Math.round(topic.averageScore)} avg`
-                              : `${topic.responses} done`
+                            ? `${topic.analyzedResponses} read`
                             : 'Not started'}
                         </div>
                       </div>
@@ -186,9 +183,7 @@ export default function Progress() {
                     <div className="pb-2">
                       <div className="text-sm text-muted-foreground">{format(new Date(item.at), 'MMM d')}</div>
                       <div className="font-medium text-sm mt-0.5">{item.title}</div>
-                      {item.score !== undefined && item.score !== null && (
-                        <div className="text-xs font-bold text-secondary mt-1">Score: {Math.round(item.score)}</div>
-                      )}
+                      <div className="text-xs font-bold text-secondary mt-1">{kindLabel(item.kind)}</div>
                     </div>
                   </div>
                 ))}

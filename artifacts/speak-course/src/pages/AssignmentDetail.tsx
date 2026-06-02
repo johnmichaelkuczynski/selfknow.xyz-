@@ -6,6 +6,7 @@ import { ArrowLeft, Play, AlertCircle } from "lucide-react";
 import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { kindLabel } from "@/lib/utils";
 
 export default function AssignmentDetail() {
   const [, params] = useRoute("/assignments/:assignmentId");
@@ -59,7 +60,7 @@ export default function AssignmentDetail() {
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
           <Badge variant="secondary" className="uppercase tracking-wider font-bold">
-            {assignment.kind}
+            {kindLabel(assignment.kind)}
           </Badge>
           <span className="text-sm font-medium text-muted-foreground">Unit {assignment.unitNumber}</span>
         </div>
@@ -82,10 +83,10 @@ export default function AssignmentDetail() {
             <div>
               <h3 className="font-bold text-lg mb-2">Before you begin</h3>
               <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
-                <li>Ensure you are in a quiet room with minimal background noise.</li>
+                <li>Find a quiet room where you can speak freely and out loud.</li>
                 <li>Check your microphone permissions when prompted.</li>
-                <li>Speak clearly and at a natural pace.</li>
-                <li>This assignment contains {assignment.prompts.length} prompt{assignment.prompts.length === 1 ? '' : 's'}.</li>
+                <li>Answer honestly — the reading is only as candid as you are.</li>
+                <li>This session contains {assignment.prompts.length} prompt{assignment.prompts.length === 1 ? '' : 's'}.</li>
               </ul>
             </div>
           </div>
@@ -109,7 +110,7 @@ export default function AssignmentDetail() {
       </div>
 
       <div className="mt-12 space-y-4">
-        <h3 className="text-xl font-serif font-semibold">Prompts Preview</h3>
+        <h3 className="text-xl font-serif font-semibold">What you'll be asked</h3>
         <div className="space-y-3">
           {assignment.prompts.map((prompt, idx) => (
             <div key={prompt.id} className="p-4 border rounded-lg bg-card flex gap-4">
@@ -117,8 +118,8 @@ export default function AssignmentDetail() {
               <div>
                 <div className="font-medium">{prompt.prompt}</div>
                 <div className="flex gap-3 mt-2 text-xs text-muted-foreground">
-                  <span className="uppercase tracking-wider">{prompt.mode}</span>
-                  {prompt.targetSeconds && <span>Target: {prompt.targetSeconds}s</span>}
+                  <span className="uppercase tracking-wider">{prompt.mode === 'spoken' ? 'Spoken' : 'Written'}</span>
+                  {prompt.targetSeconds && <span>Aim for ~{prompt.targetSeconds}s</span>}
                 </div>
               </div>
             </div>

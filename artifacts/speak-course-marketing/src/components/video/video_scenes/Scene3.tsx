@@ -6,80 +6,71 @@ export function Scene3() {
 
   useEffect(() => {
     const timers = [
-      setTimeout(() => setPhase(1), 300),
-      setTimeout(() => setPhase(2), 1200),
-      setTimeout(() => setPhase(3), 2000),
-      setTimeout(() => setPhase(4), 2800),
-      setTimeout(() => setPhase(5), 4500),
+      setTimeout(() => setPhase(1), 400),
+      setTimeout(() => setPhase(2), 1400),
+      setTimeout(() => setPhase(3), 2600),
+      setTimeout(() => setPhase(4), 5000),
     ];
     return () => timers.forEach(t => clearTimeout(t));
   }, []);
 
   return (
     <motion.div 
-      className="absolute inset-0 flex flex-col items-center justify-center"
-      initial={{ opacity: 0, scale: 1.1 }}
+      className="absolute inset-0 flex flex-col items-center justify-center z-10"
+      initial={{ opacity: 0, scale: 1.05 }}
       animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9, filter: 'blur(20px)' }}
-      transition={{ duration: 0.8 }}
+      exit={{ opacity: 0, scale: 0.95, filter: 'blur(12px)' }}
+      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
     >
-      <motion.div 
-        className="absolute inset-0 z-0 opacity-20"
-        initial={{ opacity: 0 }}
-        animate={phase >= 1 ? { opacity: 0.2 } : { opacity: 0 }}
-      >
-        <img src={`${import.meta.env.BASE_URL}images/waveform.png`} className="w-full h-full object-cover mix-blend-screen" />
-      </motion.div>
-
-      <div className="relative z-10 w-full flex flex-col items-center">
+      <div className="relative z-10 w-full flex flex-col items-center px-[10vw]">
         <motion.h2 
-          className="text-[4vw] font-display font-bold text-center mb-[6vh]"
-          initial={{ opacity: 0, y: -30 }}
-          animate={phase >= 1 ? { opacity: 1, y: 0 } : { opacity: 0, y: -30 }}
-          transition={{ type: "spring" }}
+          className="text-[4.5vw] font-display font-normal text-center mb-[2vh] text-[var(--color-secondary)]"
+          initial={{ opacity: 0, y: -20 }}
+          animate={phase >= 1 ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
         >
-          Graded on two dimensions.
+          An honest interpretation.
         </motion.h2>
+        
+        <motion.p
+          className="text-[2vw] text-[var(--color-text-secondary)] font-light text-center mb-[8vh] max-w-[60vw]"
+          initial={{ opacity: 0 }}
+          animate={phase >= 1 ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: 1, delay: 0.3 }}
+        >
+          Not a grade. Not flattery. A perceptive reading of what you said—and how you said it.
+        </motion.p>
 
-        <div className="flex gap-[4vw] justify-center w-[80vw]">
+        <div className="flex gap-[4vw] justify-center w-[75vw]">
           <motion.div 
-            className="w-[30vw] bg-[var(--color-bg-muted)] border border-white/10 rounded-2xl p-[3vw] backdrop-blur-md"
-            initial={{ opacity: 0, x: -50, rotateY: 30 }}
-            animate={phase >= 2 ? { opacity: 1, x: 0, rotateY: 0 } : { opacity: 0, x: -50, rotateY: 30 }}
-            transition={{ type: "spring", stiffness: 200, damping: 25 }}
-            style={{ perspective: 1000 }}
+            className="w-[32vw] bg-[var(--color-bg-muted)]/40 border border-white/5 rounded-2xl p-[3vw] backdrop-blur-sm"
+            initial={{ opacity: 0, y: 30 }}
+            animate={phase >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           >
-            <h3 className="text-[2.5vw] font-display font-bold text-[var(--color-secondary)] mb-[1vh]">CONTENT</h3>
-            <ul className="text-[1.5vw] text-[var(--color-text-secondary)] space-y-[1vh]">
-              <li>Structure & Flow</li>
-              <li>Argument Clarity</li>
-              <li>Relevance</li>
-            </ul>
+            <h3 className="text-[1.8vw] font-body tracking-widest uppercase text-[var(--color-text-secondary)] mb-[2vh]">The Content</h3>
+            <p className="text-[1.8vw] font-display italic text-[var(--color-secondary)] leading-relaxed">
+              "You describe your career as a 'series of accidents,' yet your voice tightens when discussing your current role."
+            </p>
           </motion.div>
 
           <motion.div 
-            className="w-[30vw] bg-[var(--color-bg-muted)] border border-[var(--color-accent)]/30 rounded-2xl p-[3vw] backdrop-blur-md relative overflow-hidden"
-            initial={{ opacity: 0, x: 50, rotateY: -30 }}
-            animate={phase >= 3 ? { opacity: 1, x: 0, rotateY: 0 } : { opacity: 0, x: 50, rotateY: -30 }}
-            transition={{ type: "spring", stiffness: 200, damping: 25 }}
-            style={{ perspective: 1000 }}
+            className="w-[32vw] bg-[var(--color-bg-muted)]/40 border border-[var(--color-accent)]/20 rounded-2xl p-[3vw] backdrop-blur-sm"
+            initial={{ opacity: 0, y: 30 }}
+            animate={phase >= 3 ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="absolute top-0 left-0 w-full h-1 bg-[var(--color-accent)]" />
-            <h3 className="text-[2.5vw] font-display font-bold text-[var(--color-accent)] mb-[1vh]">DELIVERY</h3>
-            <ul className="text-[1.5vw] text-[var(--color-text-secondary)] space-y-[1vh]">
-              <li>Pacing (WPM)</li>
-              <li>Filler Word Rate</li>
-              <li>Pause Analysis</li>
-            </ul>
-            
-            <motion.div 
-              className="mt-[3vh] p-[1vh] bg-black/40 rounded flex items-center justify-between"
-              initial={{ opacity: 0, height: 0 }}
-              animate={phase >= 4 ? { opacity: 1, height: 'auto' } : { opacity: 0, height: 0 }}
-            >
-              <span className="text-[1.2vw] text-white/70">Filler Words</span>
-              <span className="text-[1.4vw] font-mono text-[var(--color-error)]">12 (High)</span>
-            </motion.div>
+            <h3 className="text-[1.8vw] font-body tracking-widest uppercase text-[var(--color-accent)] mb-[2vh]">The Tells</h3>
+            <div className="space-y-[1.5vh]">
+              <div className="flex justify-between text-[1.4vw] font-light text-[var(--color-secondary)] border-b border-white/10 pb-[1vh]">
+                <span>Pacing shift</span>
+                <span className="text-[var(--color-text-muted)]">At minute 2:14</span>
+              </div>
+              <div className="flex justify-between text-[1.4vw] font-light text-[var(--color-secondary)] border-b border-white/10 pb-[1vh]">
+                <span>Hesitation</span>
+                <span className="text-[var(--color-text-muted)]">When naming goals</span>
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>

@@ -11,6 +11,4 @@ export interface SpeakingUnitProgress {
   title: string;
   completed: number;
   total: number;
-  /** @nullable */
-  averageScore?: number | null;
 }

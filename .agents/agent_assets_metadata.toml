@@ -48,6 +48,18 @@ uri = "file://artifacts/speak-course-marketing/public/images/waveform.png"
 type = "image"
 title = "audio waveform texture"
 
+[[generated]]
+id = "WjY7B9ag2mJB_cFsE4lzg"
+uri = "file://artifacts/speak-course-marketing/public/images/mind-map.png"
+type = "image"
+title = "abstract mind map"
+
+[[generated]]
+id = "KegMcTyF5hjJJga7UxD80"
+uri = "file://artifacts/speak-course-marketing/public/images/voice-wave.png"
+type = "image"
+title = "abstract sound wave"
+
 [[outputs]]
 id = "k9ub7M-_NtEMTP4gQFmL8"
 uri = "file://artifacts/qr-course-demo/public/audio/bg_music.mp3"
@@ -70,10 +82,76 @@ title = "background music"
 id = "XALep8UZBIro4pqJM69yP"
 uri = "file://artifacts/speak-course-demo/public/audio/bg_music.mp3"
 type = "audio"
-title = "background music"
+title = "demo introspective bed"
 
 [[outputs]]
 id = "yRXygxOjQKpAVt-Bf_3KV"
 uri = "file://artifacts/speak-course-marketing/public/audio/bg_music.mp3"
 type = "audio"
-title = "background music"
+title = "marketing introspective bed"
+
+[[outputs]]
+id = "l_Dfc0dsaYuPoyRcTOPOw"
+uri = "file://artifacts/speak-course-demo/public/audio/vo_open.mp3"
+type = "audio"
+title = "vo_open"
+
+[[outputs]]
+id = "AL0r1fEl0155lDA2l4kwU"
+uri = "file://artifacts/speak-course-demo/public/audio/vo_prompt.mp3"
+type = "audio"
+title = "vo_prompt"
+
+[[outputs]]
+id = "g9Nj0JBgaW29wS0eLUP7x"
+uri = "file://artifacts/speak-course-demo/public/audio/vo_interpretation.mp3"
+type = "audio"
+title = "vo_interpretation"
+
+[[outputs]]
+id = "kK98PlJt7f9lEVmJ3zT-T"
+uri = "file://artifacts/speak-course-demo/public/audio/vo_portrait.mp3"
+type = "audio"
+title = "vo_portrait"
+
+[[outputs]]
+id = "JapLNa89gaPiNfY9Gjg2b"
+uri = "file://artifacts/speak-course-demo/public/audio/vo_capstone.mp3"
+type = "audio"
+title = "vo_capstone"
+
+[[outputs]]
+id = "DWvuFjqbOyURACIJgc0Cf"
+uri = "file://artifacts/speak-course-demo/public/audio/vo_outro.mp3"
+type = "audio"
+title = "vo_outro"
+
+[[outputs]]
+id = "yk7xi5ZRe5TWyPiPvgGxp"
+uri = "file://artifacts/speak-course-marketing/public/audio/vo_hook.mp3"
+type = "audio"
+title = "vo_hook"
+
+[[outputs]]
+id = "z9dsDGJ-ybv5KG0MpGGmM"
+uri = "file://artifacts/speak-course-marketing/public/audio/vo_speak.mp3"
+type = "audio"
+title = "vo_speak"
+
+[[outputs]]
+id = "sT2kKjWKSNe299UU8OD8I"
+uri = "file://artifacts/speak-course-marketing/public/audio/vo_reading.mp3"
+type = "audio"
+title = "vo_reading"
+
+[[outputs]]
+id = "gRKQEKOCy8cDcC73Pbh5I"
+uri = "file://artifacts/speak-course-marketing/public/audio/vo_portrait.mp3"
+type = "audio"
+title = "vo_portrait"
+
+[[outputs]]
+id = "eN-1FJPiRZH21JIHx6EJU"
+uri = "file://artifacts/speak-course-marketing/public/audio/vo_brand.mp3"
+type = "audio"
+title = "vo_brand"

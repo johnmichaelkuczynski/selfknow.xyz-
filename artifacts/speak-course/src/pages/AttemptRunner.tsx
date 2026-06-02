@@ -13,9 +13,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AudioRecorder } from "@/components/AudioRecorder";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, CheckCircle2, AlertTriangle, ArrowRight, Mic2, Star } from "lucide-react";
+import { Loader2, CheckCircle2, AlertTriangle, ArrowRight, Mic2, Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
+import { kindLabel } from "@/lib/utils";
 
 export default function AttemptRunner() {
   const [, params] = useRoute("/attempts/:attemptId");
@@ -116,7 +117,7 @@ export default function AttemptRunner() {
       
       toast({
         title: "Response submitted",
-        description: "Your recording has been sent for grading.",
+        description: "Your recording is being transcribed and read.",
       });
       
       setRecordedBlob(null);
@@ -181,8 +182,8 @@ export default function AttemptRunner() {
     try {
       await finalizeAttempt.mutateAsync({ attemptId });
       toast({
-        title: "Assignment Completed",
-        description: "Your overall score is now available.",
+        title: "Session Complete",
+        description: "Your portrait has been updated with this session.",
       });
       refetch();
     } catch (err: any) {
@@ -199,19 +200,16 @@ export default function AttemptRunner() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="text-sm font-medium text-muted-foreground mb-1 uppercase tracking-wider">
-            Unit {attempt.unitNumber} • {attempt.kind}
+            Unit {attempt.unitNumber} • {kindLabel(attempt.kind)}
           </div>
           <h1 className="text-3xl font-serif font-bold text-foreground">
             {attempt.assignmentTitle}
           </h1>
         </div>
-        {isFinalized && attempt.overallScore !== undefined && attempt.overallScore !== null && (
-          <div className="bg-primary/10 text-primary px-6 py-3 rounded-xl border border-primary/20 flex flex-col items-center">
-            <div className="text-xs font-bold uppercase tracking-wider mb-1">Final Score</div>
-            <div className="text-3xl font-bold flex items-center gap-2">
-              <Star className="w-6 h-6 fill-current" />
-              {Math.round(attempt.overallScore)}
-            </div>
+        {isFinalized && (
+          <div className="bg-secondary/10 text-secondary-foreground px-6 py-3 rounded-xl border border-secondary/20 flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5 text-secondary" />
+            <span className="text-sm font-bold uppercase tracking-wider">Session Complete</span>
           </div>
         )}
       </div>
@@ -220,8 +218,8 @@ export default function AttemptRunner() {
         <Card className="border-secondary border-2 bg-secondary/5">
           <CardContent className="p-8 text-center flex flex-col items-center">
             <CheckCircle2 className="w-16 h-16 text-secondary mb-4" />
-            <h2 className="text-2xl font-serif font-bold mb-2">All Prompts Answered</h2>
-            <p className="text-muted-foreground mb-6">You have completed all prompts for this assignment. Submit to finalize and see your overall score.</p>
+            <h2 className="text-2xl font-serif font-bold mb-2">Every prompt answered</h2>
+            <p className="text-muted-foreground mb-6">You've spoken to every prompt in this session. Finalize to fold these readings into your cumulative portrait.</p>
             <Button 
               size="lg" 
               onClick={handleFinalize}
@@ -229,7 +227,7 @@ export default function AttemptRunner() {
               className="px-8"
             >
               {finalizeAttempt.isPending ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <CheckCircle2 className="w-5 h-5 mr-2" />}
-              Complete Assignment
+              Complete Session
             </Button>
           </CardContent>
         </Card>
@@ -312,7 +310,7 @@ export default function AttemptRunner() {
 
       {/* Answered Prompts History */}
       <div className="space-y-6 mt-12">
-        <h3 className="text-xl font-serif font-bold border-b pb-2">Response History</h3>
+        <h3 className="text-xl font-serif font-bold border-b pb-2">What you said — and what it reveals</h3>
         
         {prompts.map((prompt, idx) => {
           const response = attempt.responses.find(r => r.promptId === prompt.id);
@@ -331,24 +329,16 @@ export default function AttemptRunner() {
             );
           }
 
-          const isPendingGrade = response.status === 'pending';
+          const isPending = response.status === 'pending';
           const isFailed = response.status === 'failed';
+          const isAnalyzed = response.status === 'analyzed';
 
           return (
-            <Card key={prompt.id} className={`overflow-hidden border-l-4 ${response.status === 'graded' ? 'border-l-primary' : 'border-l-muted-foreground'}`}>
+            <Card key={prompt.id} className={`overflow-hidden border-l-4 ${isAnalyzed ? 'border-l-primary' : 'border-l-muted-foreground'}`}>
               <CardContent className="p-6 space-y-6">
-                <div className="flex flex-col sm:flex-row justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Prompt {idx + 1}</div>
-                    <div className="font-medium">{prompt.prompt}</div>
-                  </div>
-                  
-                  {response.status === 'graded' && response.overallScore !== undefined && response.overallScore !== null && (
-                    <div className="shrink-0 bg-primary/10 text-primary px-4 py-2 rounded-lg text-center h-fit">
-                      <div className="text-xs font-bold uppercase tracking-wider">Score</div>
-                      <div className="text-2xl font-bold">{Math.round(response.overallScore)}</div>
-                    </div>
-                  )}
+                <div className="flex-1">
+                  <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Prompt {idx + 1}</div>
+                  <div className="font-medium">{prompt.prompt}</div>
                 </div>
 
                 <div className="bg-muted/30 rounded-lg p-4 border">
@@ -367,10 +357,10 @@ export default function AttemptRunner() {
                     </div>
                   )}
                   
-                  {isPendingGrade ? (
+                  {isPending ? (
                     <div className="flex items-center justify-center p-6 text-muted-foreground gap-3">
                       <Loader2 className="w-6 h-6 animate-spin" />
-                      <span>Transcribing and analyzing response...</span>
+                      <span>Transcribing and reading your answer...</span>
                     </div>
                   ) : isFailed ? (
                     <div className="flex items-center justify-center p-6 text-destructive gap-3">
@@ -381,41 +371,42 @@ export default function AttemptRunner() {
                     <div className="space-y-6">
                       {response.transcript && (
                         <div>
-                          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Transcript</div>
-                          <div className="text-sm leading-relaxed">{response.transcript}</div>
+                          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">What you said</div>
+                          <div className="text-sm leading-relaxed italic">"{response.transcript}"</div>
                         </div>
                       )}
                       
                       {response.textAnswer && (
                         <div>
-                          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Your Answer</div>
-                          <div className="text-sm leading-relaxed">{response.textAnswer}</div>
+                          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">What you wrote</div>
+                          <div className="text-sm leading-relaxed italic">"{response.textAnswer}"</div>
                         </div>
                       )}
                       
-                      {((response.whatWorked?.length ?? 0) > 0 || (response.whatToFix?.length ?? 0) > 0 || response.summary) && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t">
-                          {response.summary && (
-                            <div className="md:col-span-2">
-                              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Feedback Summary</div>
-                              <MarkdownRenderer content={response.summary} />
+                      {(response.headline || response.interpretation || (response.observations?.length ?? 0) > 0) && (
+                        <div className="space-y-4 pt-4 border-t">
+                          <div className="flex items-center gap-2 text-primary">
+                            <Eye className="w-4 h-4" />
+                            <span className="text-xs font-bold uppercase tracking-wider">The Reading</span>
+                          </div>
+
+                          {response.headline && (
+                            <div className="text-lg font-serif font-semibold leading-snug text-foreground">
+                              {response.headline}
                             </div>
                           )}
-                          
-                          {response.whatWorked && response.whatWorked.length > 0 && (
-                            <div>
-                              <div className="text-xs font-bold text-green-600 uppercase tracking-wider mb-2">What Worked</div>
-                              <ul className="list-disc pl-4 space-y-1 text-sm">
-                                {response.whatWorked.map((item, i) => <li key={i}>{item}</li>)}
-                              </ul>
+
+                          {response.interpretation && (
+                            <div className="text-sm leading-relaxed text-foreground">
+                              <MarkdownRenderer content={response.interpretation} />
                             </div>
                           )}
-                          
-                          {response.whatToFix && response.whatToFix.length > 0 && (
+
+                          {response.observations && response.observations.length > 0 && (
                             <div>
-                              <div className="text-xs font-bold text-amber-600 uppercase tracking-wider mb-2">To Improve</div>
-                              <ul className="list-disc pl-4 space-y-1 text-sm">
-                                {response.whatToFix.map((item, i) => <li key={i}>{item}</li>)}
+                              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">What gave you away</div>
+                              <ul className="list-disc pl-4 space-y-1.5 text-sm">
+                                {response.observations.map((item, i) => <li key={i}>{item}</li>)}
                               </ul>
                             </div>
                           )}

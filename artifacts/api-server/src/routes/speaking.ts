@@ -8,6 +8,7 @@ import {
   speakingPromptsTable,
   speakingAttemptsTable,
   speakingResponsesTable,
+  speakingProfileTable,
 } from "@workspace/db";
 import {
   GetSpeakingOverviewResponse,
@@ -21,32 +22,34 @@ import {
   SubmitSpeakingResponseResponse,
   FinalizeSpeakingAttemptResponse,
   GetSpeakingProgressResponse,
+  GetSpeakingProfileResponse,
 } from "@workspace/api-zod";
 import { transcribeRecording } from "../lib/speech";
-import { evaluateResponse } from "../lib/evaluate";
+import { analyzeResponse } from "../lib/analyze";
+import { rebuildProfile } from "../lib/profile";
 
 const router: IRouter = Router();
 
 const UNIT_TITLES: Record<number, { title: string; summary: string }> = {
   1: {
-    title: "Unit 1 — Foundations of speaking with confidence",
+    title: "Unit 1 — The self you present",
     summary:
-      "Managing nerves, breath and projection, posture and presence, finding your authentic voice, and analyzing your audience before you ever open your mouth.",
+      "Who you say you are, how you spend your days, what you'd do with total freedom, the work that doesn't feel like work, what you're really chasing, how you locate your own value, and the story you tell about how you got here.",
   },
   2: {
-    title: "Unit 2 — Structuring a message that lands",
+    title: "Unit 2 — How you see the world",
     summary:
-      "Openings that hook, clear throughlines and signposting, evidence and storytelling, transitions, and closings that stick.",
+      "Your default lens on reality, whether you sit at the center or the edge, whether the world feels friendly, hostile, or indifferent, what you think is wrong with others and with yourself, how much control you believe you have, and how you assign luck and credit.",
   },
   3: {
-    title: "Unit 3 — Delivery and presence",
+    title: "Unit 3 — How you relate to others",
     summary:
-      "Pace and the power of the pause, vocal variety and emphasis, eliminating filler words, body language and gesture, handling questions, and rehearsal technique.",
+      "How you handle the people you need and the people who need you, the impression you manage, what you hope no one notices, how you fight, who you measure yourself against, and what you give versus withhold.",
   },
   4: {
-    title: "Unit 4 — Persuasion, occasion, and the capstone",
+    title: "Unit 4 — The core: confidence, conflict, and what makes you you",
     summary:
-      "Persuasive appeals, speaking to persuade vs. inform, adapting to the occasion, impromptu speaking, and a full capstone speech.",
+      "Where your confidence is real and where it's performed, your deepest insecurity, what you're genuinely best at, how you're distinctive and how you're typical, your primary conflict, and a final capstone self-portrait.",
   },
 };
 
@@ -55,7 +58,6 @@ function parseId(raw: string | string[] | undefined): number {
   return parseInt(value ?? "", 10);
 }
 
-type PromptRow = typeof speakingPromptsTable.$inferSelect;
 type ResponseRow = typeof speakingResponsesTable.$inferSelect;
 type AttemptRow = typeof speakingAttemptsTable.$inferSelect;
 type AssignmentRow = typeof speakingAssignmentsTable.$inferSelect;
@@ -107,22 +109,18 @@ function serializeResponse(row: ResponseRow) {
     id: row.id,
     promptId: row.promptId,
     mode: row.mode as "spoken" | "written",
-    status: row.status as "pending" | "graded" | "failed",
+    status: row.status as "pending" | "analyzed" | "failed",
     textAnswer: row.textAnswer ?? null,
     recordingObjectPath: row.recordingObjectPath ?? null,
     mediaKind: (row.mediaKind as "audio" | "video" | null) ?? null,
     durationMs: row.durationMs ?? null,
     transcript: row.transcript ?? null,
     metrics: (row.metrics as Record<string, number> | null) ?? null,
-    contentScore: row.contentScore ?? null,
-    deliveryScore: row.deliveryScore ?? null,
-    overallScore: row.overallScore ?? null,
-    grade: row.grade ?? null,
-    summary: row.summary ?? null,
-    whatWorked: (row.whatWorked as string[] | null) ?? [],
-    whatToFix: (row.whatToFix as string[] | null) ?? [],
+    headline: row.headline ?? null,
+    interpretation: row.interpretation ?? null,
+    observations: (row.observations as string[] | null) ?? [],
     errorMessage: row.errorMessage ?? null,
-    gradedAt: row.gradedAt ? row.gradedAt.toISOString() : null,
+    analyzedAt: row.analyzedAt ? row.analyzedAt.toISOString() : null,
   };
 }
 
@@ -138,10 +136,6 @@ async function buildAssignmentSummary(a: AssignmentRow) {
     .orderBy(asc(speakingAttemptsTable.id));
   const submitted = attempts.filter((x) => x.status === "submitted");
   const inProgress = attempts.find((x) => x.status === "in_progress");
-  const best = submitted.reduce(
-    (b, x) => (x.overallScore != null && x.overallScore > b ? x.overallScore : b),
-    -1,
-  );
   const status: "not_started" | "in_progress" | "submitted" = inProgress
     ? "in_progress"
     : submitted.length > 0
@@ -156,7 +150,6 @@ async function buildAssignmentSummary(a: AssignmentRow) {
     mode: assignmentMode(prompts),
     promptCount: prompts.length,
     status,
-    bestScore: best < 0 ? null : best,
     lastAttemptId: last?.id ?? null,
   };
 }
@@ -215,7 +208,6 @@ async function serializeAttempt(attempt: AttemptRow) {
     unitNumber: assignment?.unitNumber ?? null,
     kind: assignment?.kind ?? null,
     status: attempt.status as "in_progress" | "submitted",
-    overallScore: attempt.overallScore ?? null,
     startedAt: attempt.startedAt.toISOString(),
     submittedAt: attempt.submittedAt ? attempt.submittedAt.toISOString() : null,
     prompts,
@@ -234,7 +226,7 @@ router.get("/speaking/overview", async (_req, res) => {
 
   res.json(
     GetSpeakingOverviewResponse.parse({
-      title: "Podium — Public Speaking Studio",
+      title: "KnowThySelf — Voice-Powered Self-Knowledge",
       units,
       totals: {
         assignmentsCompleted,
@@ -368,11 +360,10 @@ router.get("/speaking/attempts", async (_req, res) => {
     return {
       id: a.id,
       assignmentId: a.assignmentId,
-      assignmentTitle: assignment?.title ?? "Assignment",
+      assignmentTitle: assignment?.title ?? "Reflection",
       unitNumber: assignment?.unitNumber ?? 0,
       kind: assignment?.kind ?? "homework",
       status: a.status as "in_progress" | "submitted",
-      overallScore: a.overallScore ?? null,
       startedAt: a.startedAt.toISOString(),
       submittedAt: a.submittedAt ? a.submittedAt.toISOString() : null,
     };
@@ -469,12 +460,9 @@ router.post(
         metrics = result.metrics as unknown as Record<string, number>;
       }
 
-      const evaluation = await evaluateResponse({
+      const analysis = await analyzeResponse({
         mode: body.mode,
         promptText: prompt.prompt,
-        rubric: prompt.rubric,
-        guidance: prompt.guidance,
-        targetSeconds: prompt.targetSeconds,
         transcriptOrText:
           body.mode === "spoken" ? (transcript ?? "") : (body.textAnswer ?? ""),
         metrics:
@@ -489,29 +477,36 @@ router.post(
           attemptId,
           promptId: body.promptId,
           mode: body.mode,
-          status: "graded",
+          status: "analyzed",
           textAnswer: body.mode === "written" ? (body.textAnswer ?? null) : null,
           recordingObjectPath: body.recordingObjectPath ?? null,
           mediaKind: body.mediaKind ?? null,
           durationMs: body.durationMs ?? null,
           transcript,
           metrics,
-          contentScore: evaluation.contentScore,
-          deliveryScore: evaluation.deliveryScore,
-          overallScore: evaluation.overallScore,
-          grade: evaluation.grade,
-          summary: evaluation.summary,
-          whatWorked: evaluation.whatWorked,
-          whatToFix: evaluation.whatToFix,
-          gradedAt: new Date(),
+          headline: analysis.headline,
+          interpretation: analysis.interpretation,
+          observations: analysis.observations,
+          analyzedAt: new Date(),
         })
         .returning();
+
+      // Best-effort: rebuild the cumulative profile after each new reading.
+      // A profile-synthesis failure must not fail the user's submission.
+      try {
+        await rebuildProfile();
+      } catch (profileError) {
+        req.log.error(
+          { err: profileError },
+          "Profile rebuild failed after response analysis",
+        );
+      }
 
       res.json(SubmitSpeakingResponseResponse.parse(serializeResponse(saved!)));
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "evaluation failed";
-      req.log.error({ err: error }, "Speaking response evaluation failed");
+        error instanceof Error ? error.message : "analysis failed";
+      req.log.error({ err: error }, "Speaking response analysis failed");
       await db.insert(speakingResponsesTable).values({
         attemptId,
         promptId: body.promptId,
@@ -523,7 +518,7 @@ router.post(
         durationMs: body.durationMs ?? null,
         errorMessage: message,
       });
-      res.status(502).json({ error: `Evaluation failed: ${message}` });
+      res.status(502).json({ error: `Analysis failed: ${message}` });
     }
   },
 );
@@ -545,25 +540,9 @@ router.post(
       return;
     }
 
-    const responses = await db
-      .select()
-      .from(speakingResponsesTable)
-      .where(eq(speakingResponsesTable.attemptId, attemptId));
-    const graded = responses.filter(
-      (r) => r.status === "graded" && r.overallScore != null,
-    );
-    const overallScore =
-      graded.length > 0
-        ? Math.round(
-            (graded.reduce((s, r) => s + (r.overallScore ?? 0), 0) /
-              graded.length) *
-              100,
-          ) / 100
-        : null;
-
     const [updated] = await db
       .update(speakingAttemptsTable)
-      .set({ status: "submitted", submittedAt: new Date(), overallScore })
+      .set({ status: "submitted", submittedAt: new Date() })
       .where(eq(speakingAttemptsTable.id, attemptId))
       .returning();
 
@@ -585,52 +564,15 @@ router.get("/speaking/progress", async (_req, res) => {
     0,
   );
 
-  const submittedScores = submitted
-    .map((a) => a.overallScore)
-    .filter((s): s is number => s != null);
-  const averageScore =
-    submittedScores.length > 0
-      ? Math.round(
-          (submittedScores.reduce((s, n) => s + n, 0) /
-            submittedScores.length) *
-            100,
-        ) / 100
-      : null;
-  const bestScore =
-    submittedScores.length > 0 ? Math.max(...submittedScores) : null;
-
   const allResponses = await db.select().from(speakingResponsesTable);
-  const gradedResponses = allResponses.filter((r) => r.status === "graded");
-  const contentScores = gradedResponses
-    .map((r) => r.contentScore)
-    .filter((s): s is number => s != null);
-  const deliveryScores = gradedResponses
-    .map((r) => r.deliveryScore)
-    .filter((s): s is number => s != null);
-  const avg = (arr: number[]) =>
-    arr.length > 0
-      ? Math.round((arr.reduce((s, n) => s + n, 0) / arr.length) * 100) / 100
-      : null;
+  const analyzedResponses = allResponses.filter((r) => r.status === "analyzed");
 
-  const unitProgress = units.map((u) => {
-    const submittedInUnit = u.assignments.filter(
-      (a) => a.status === "submitted" && a.bestScore != null,
-    );
-    return {
-      unitNumber: u.unitNumber,
-      title: u.title,
-      completed: u.assignments.filter((a) => a.status === "submitted").length,
-      total: u.assignments.length,
-      averageScore:
-        submittedInUnit.length > 0
-          ? Math.round(
-              (submittedInUnit.reduce((s, a) => s + (a.bestScore ?? 0), 0) /
-                submittedInUnit.length) *
-                100,
-            ) / 100
-          : null,
-    };
-  });
+  const unitProgress = units.map((u) => ({
+    unitNumber: u.unitNumber,
+    title: u.title,
+    completed: u.assignments.filter((a) => a.status === "submitted").length,
+    total: u.assignments.length,
+  }));
 
   // Per-topic progress: responses are linked to topics via their prompt's topicId.
   const allTopics = await db
@@ -641,24 +583,13 @@ router.get("/speaking/progress", async (_req, res) => {
   const promptTopicById = new Map(
     allPrompts.map((p) => [p.id, p.topicId ?? null]),
   );
-  const topicAgg = new Map<
-    number,
-    { responses: number; graded: number; scoreSum: number; scoreCount: number }
-  >();
+  const topicAgg = new Map<number, { responses: number; analyzed: number }>();
   for (const r of allResponses) {
     const topicId = promptTopicById.get(r.promptId);
     if (topicId == null) continue;
-    const agg =
-      topicAgg.get(topicId) ??
-      { responses: 0, graded: 0, scoreSum: 0, scoreCount: 0 };
+    const agg = topicAgg.get(topicId) ?? { responses: 0, analyzed: 0 };
     agg.responses += 1;
-    if (r.status === "graded") {
-      agg.graded += 1;
-      if (r.overallScore != null) {
-        agg.scoreSum += r.overallScore;
-        agg.scoreCount += 1;
-      }
-    }
+    if (r.status === "analyzed") agg.analyzed += 1;
     topicAgg.set(topicId, agg);
   }
   const topicProgress = allTopics.map((t) => {
@@ -668,11 +599,7 @@ router.get("/speaking/progress", async (_req, res) => {
       title: t.title,
       unitNumber: t.unitNumber,
       responses: agg?.responses ?? 0,
-      gradedResponses: agg?.graded ?? 0,
-      averageScore:
-        agg && agg.scoreCount > 0
-          ? Math.round((agg.scoreSum / agg.scoreCount) * 100) / 100
-          : null,
+      analyzedResponses: agg?.analyzed ?? 0,
     };
   });
 
@@ -687,10 +614,9 @@ router.get("/speaking/progress", async (_req, res) => {
       const assignment = assignmentById.get(a.assignmentId);
       return {
         id: a.id,
-        title: assignment?.title ?? "Assignment",
+        title: assignment?.title ?? "Reflection",
         kind: assignment?.kind ?? "homework",
         at: (a.submittedAt ?? a.startedAt).toISOString(),
-        score: a.overallScore ?? null,
         unitNumber: assignment?.unitNumber ?? null,
       };
     });
@@ -700,13 +626,31 @@ router.get("/speaking/progress", async (_req, res) => {
       totalAssignments,
       completedAssignments,
       totalAttempts: attempts.length,
-      averageScore,
-      averageContent: avg(contentScores),
-      averageDelivery: avg(deliveryScores),
-      bestScore,
+      answersAnalyzed: analyzedResponses.length,
       units: unitProgress,
       topics: topicProgress,
       recent,
+    }),
+  );
+});
+
+router.get("/speaking/profile", async (_req, res) => {
+  const [profile] = await db
+    .select()
+    .from(speakingProfileTable)
+    .orderBy(asc(speakingProfileTable.id))
+    .limit(1);
+
+  res.json(
+    GetSpeakingProfileResponse.parse({
+      evidenceCount: profile?.evidenceCount ?? 0,
+      dimensions:
+        (profile?.dimensions as
+          | { key: string; label: string; reading: string }[]
+          | null) ?? [],
+      synthesis: profile?.synthesis ?? null,
+      primaryConflict: profile?.primaryConflict ?? null,
+      updatedAt: profile?.updatedAt ? profile.updatedAt.toISOString() : null,
     }),
   );
 });

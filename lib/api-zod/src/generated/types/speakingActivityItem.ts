@@ -12,7 +12,5 @@ export interface SpeakingActivityItem {
   kind: string;
   at: Date;
   /** @nullable */
-  score?: number | null;
-  /** @nullable */
   unitNumber?: number | null;
 }

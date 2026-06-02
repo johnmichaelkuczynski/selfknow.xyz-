@@ -5,7 +5,6 @@ import {
   text,
   timestamp,
   jsonb,
-  doublePrecision,
 } from "drizzle-orm/pg-core";
 
 export const speakingTopicsTable = pgTable("speaking_topics", {
@@ -62,7 +61,6 @@ export const speakingAttemptsTable = pgTable("speaking_attempts", {
     .notNull()
     .defaultNow(),
   submittedAt: timestamp("submitted_at", { withTimezone: true }),
-  overallScore: doublePrecision("overall_score"),
 });
 
 export const speakingResponsesTable = pgTable("speaking_responses", {
@@ -74,23 +72,32 @@ export const speakingResponsesTable = pgTable("speaking_responses", {
     .notNull()
     .references(() => speakingPromptsTable.id, { onDelete: "cascade" }),
   mode: text("mode").notNull(), // spoken | written
-  status: text("status").notNull().default("pending"), // pending | graded | failed
+  status: text("status").notNull().default("pending"), // pending | analyzed | failed
   textAnswer: text("text_answer"),
   recordingObjectPath: text("recording_object_path"),
   mediaKind: text("media_kind"), // audio | video
   durationMs: integer("duration_ms"),
   transcript: text("transcript"),
   metrics: jsonb("metrics"),
-  contentScore: doublePrecision("content_score"),
-  deliveryScore: doublePrecision("delivery_score"),
-  overallScore: doublePrecision("overall_score"),
-  grade: text("grade"),
-  summary: text("summary"),
-  whatWorked: jsonb("what_worked"),
-  whatToFix: jsonb("what_to_fix"),
+  // Analysis (not grading): a candid reflected reading of what the answer reveals.
+  headline: text("headline"),
+  interpretation: text("interpretation"),
+  observations: jsonb("observations"), // string[] of specific tells/signals
   errorMessage: text("error_message"),
-  gradedAt: timestamp("graded_at", { withTimezone: true }),
+  analyzedAt: timestamp("analyzed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+// Single-user cumulative self-knowledge profile, rebuilt as answers accrue.
+export const speakingProfileTable = pgTable("speaking_profile", {
+  id: serial("id").primaryKey(),
+  dimensions: jsonb("dimensions"), // Array<{ key, label, reading }>
+  synthesis: text("synthesis"),
+  primaryConflict: text("primary_conflict"),
+  evidenceCount: integer("evidence_count").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
 });

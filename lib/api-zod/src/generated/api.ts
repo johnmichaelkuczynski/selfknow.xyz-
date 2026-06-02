@@ -38,7 +38,6 @@ export const GetSpeakingOverviewResponse = zod.object({
   "mode": zod.enum(['spoken', 'written', 'mixed']),
   "promptCount": zod.number(),
   "status": zod.enum(['not_started', 'in_progress', 'submitted']),
-  "bestScore": zod.number().nullish(),
   "lastAttemptId": zod.number().nullish()
 }))
 })),
@@ -74,7 +73,6 @@ export const GetSpeakingUnitResponse = zod.object({
   "mode": zod.enum(['spoken', 'written', 'mixed']),
   "promptCount": zod.number(),
   "status": zod.enum(['not_started', 'in_progress', 'submitted']),
-  "bestScore": zod.number().nullish(),
   "lastAttemptId": zod.number().nullish()
 }))
 })
@@ -138,7 +136,6 @@ export const StartSpeakingAttemptResponse = zod.object({
   "unitNumber": zod.number().nullish(),
   "kind": zod.string().nullish(),
   "status": zod.enum(['in_progress', 'submitted']),
-  "overallScore": zod.number().nullish(),
   "startedAt": zod.coerce.date(),
   "submittedAt": zod.coerce.date().nullish(),
   "prompts": zod.array(zod.object({
@@ -156,7 +153,7 @@ export const StartSpeakingAttemptResponse = zod.object({
   "id": zod.number(),
   "promptId": zod.number(),
   "mode": zod.enum(['spoken', 'written']),
-  "status": zod.enum(['pending', 'graded', 'failed']),
+  "status": zod.enum(['pending', 'analyzed', 'failed']),
   "textAnswer": zod.string().nullish(),
   "recordingObjectPath": zod.string().nullish(),
   "mediaKind": zod.union([zod.literal('audio'),zod.literal('video'),zod.literal(null)]).nullish(),
@@ -173,15 +170,11 @@ export const StartSpeakingAttemptResponse = zod.object({
   "fluencyScore": zod.number(),
   "vocalVarietyScore": zod.number()
 }),zod.null()]).optional(),
-  "contentScore": zod.number().nullish(),
-  "deliveryScore": zod.number().nullish(),
-  "overallScore": zod.number().nullish(),
-  "grade": zod.string().nullish(),
-  "summary": zod.string().nullish(),
-  "whatWorked": zod.array(zod.string()).optional(),
-  "whatToFix": zod.array(zod.string()).optional(),
+  "headline": zod.string().nullish(),
+  "interpretation": zod.string().nullish(),
+  "observations": zod.array(zod.string()).optional(),
   "errorMessage": zod.string().nullish(),
-  "gradedAt": zod.coerce.date().nullish()
+  "analyzedAt": zod.coerce.date().nullish()
 }))
 })
 
@@ -196,7 +189,6 @@ export const ListSpeakingAttemptsResponseItem = zod.object({
   "unitNumber": zod.number(),
   "kind": zod.string(),
   "status": zod.enum(['in_progress', 'submitted']),
-  "overallScore": zod.number().nullish(),
   "startedAt": zod.coerce.date(),
   "submittedAt": zod.coerce.date().nullish()
 })
@@ -217,7 +209,6 @@ export const GetSpeakingAttemptResponse = zod.object({
   "unitNumber": zod.number().nullish(),
   "kind": zod.string().nullish(),
   "status": zod.enum(['in_progress', 'submitted']),
-  "overallScore": zod.number().nullish(),
   "startedAt": zod.coerce.date(),
   "submittedAt": zod.coerce.date().nullish(),
   "prompts": zod.array(zod.object({
@@ -235,7 +226,7 @@ export const GetSpeakingAttemptResponse = zod.object({
   "id": zod.number(),
   "promptId": zod.number(),
   "mode": zod.enum(['spoken', 'written']),
-  "status": zod.enum(['pending', 'graded', 'failed']),
+  "status": zod.enum(['pending', 'analyzed', 'failed']),
   "textAnswer": zod.string().nullish(),
   "recordingObjectPath": zod.string().nullish(),
   "mediaKind": zod.union([zod.literal('audio'),zod.literal('video'),zod.literal(null)]).nullish(),
@@ -252,21 +243,17 @@ export const GetSpeakingAttemptResponse = zod.object({
   "fluencyScore": zod.number(),
   "vocalVarietyScore": zod.number()
 }),zod.null()]).optional(),
-  "contentScore": zod.number().nullish(),
-  "deliveryScore": zod.number().nullish(),
-  "overallScore": zod.number().nullish(),
-  "grade": zod.string().nullish(),
-  "summary": zod.string().nullish(),
-  "whatWorked": zod.array(zod.string()).optional(),
-  "whatToFix": zod.array(zod.string()).optional(),
+  "headline": zod.string().nullish(),
+  "interpretation": zod.string().nullish(),
+  "observations": zod.array(zod.string()).optional(),
   "errorMessage": zod.string().nullish(),
-  "gradedAt": zod.coerce.date().nullish()
+  "analyzedAt": zod.coerce.date().nullish()
 }))
 })
 
 
 /**
- * @summary Submit one response (spoken or written); transcribes and evaluates it
+ * @summary Submit one response (spoken or written); transcribes and analyzes it
  */
 export const SubmitSpeakingResponseParams = zod.object({
   "attemptId": zod.coerce.number()
@@ -285,7 +272,7 @@ export const SubmitSpeakingResponseResponse = zod.object({
   "id": zod.number(),
   "promptId": zod.number(),
   "mode": zod.enum(['spoken', 'written']),
-  "status": zod.enum(['pending', 'graded', 'failed']),
+  "status": zod.enum(['pending', 'analyzed', 'failed']),
   "textAnswer": zod.string().nullish(),
   "recordingObjectPath": zod.string().nullish(),
   "mediaKind": zod.union([zod.literal('audio'),zod.literal('video'),zod.literal(null)]).nullish(),
@@ -302,20 +289,16 @@ export const SubmitSpeakingResponseResponse = zod.object({
   "fluencyScore": zod.number(),
   "vocalVarietyScore": zod.number()
 }),zod.null()]).optional(),
-  "contentScore": zod.number().nullish(),
-  "deliveryScore": zod.number().nullish(),
-  "overallScore": zod.number().nullish(),
-  "grade": zod.string().nullish(),
-  "summary": zod.string().nullish(),
-  "whatWorked": zod.array(zod.string()).optional(),
-  "whatToFix": zod.array(zod.string()).optional(),
+  "headline": zod.string().nullish(),
+  "interpretation": zod.string().nullish(),
+  "observations": zod.array(zod.string()).optional(),
   "errorMessage": zod.string().nullish(),
-  "gradedAt": zod.coerce.date().nullish()
+  "analyzedAt": zod.coerce.date().nullish()
 })
 
 
 /**
- * @summary Finalize an attempt and roll up the overall score
+ * @summary Finalize an attempt
  */
 export const FinalizeSpeakingAttemptParams = zod.object({
   "attemptId": zod.coerce.number()
@@ -328,7 +311,6 @@ export const FinalizeSpeakingAttemptResponse = zod.object({
   "unitNumber": zod.number().nullish(),
   "kind": zod.string().nullish(),
   "status": zod.enum(['in_progress', 'submitted']),
-  "overallScore": zod.number().nullish(),
   "startedAt": zod.coerce.date(),
   "submittedAt": zod.coerce.date().nullish(),
   "prompts": zod.array(zod.object({
@@ -346,7 +328,7 @@ export const FinalizeSpeakingAttemptResponse = zod.object({
   "id": zod.number(),
   "promptId": zod.number(),
   "mode": zod.enum(['spoken', 'written']),
-  "status": zod.enum(['pending', 'graded', 'failed']),
+  "status": zod.enum(['pending', 'analyzed', 'failed']),
   "textAnswer": zod.string().nullish(),
   "recordingObjectPath": zod.string().nullish(),
   "mediaKind": zod.union([zod.literal('audio'),zod.literal('video'),zod.literal(null)]).nullish(),
@@ -363,15 +345,11 @@ export const FinalizeSpeakingAttemptResponse = zod.object({
   "fluencyScore": zod.number(),
   "vocalVarietyScore": zod.number()
 }),zod.null()]).optional(),
-  "contentScore": zod.number().nullish(),
-  "deliveryScore": zod.number().nullish(),
-  "overallScore": zod.number().nullish(),
-  "grade": zod.string().nullish(),
-  "summary": zod.string().nullish(),
-  "whatWorked": zod.array(zod.string()).optional(),
-  "whatToFix": zod.array(zod.string()).optional(),
+  "headline": zod.string().nullish(),
+  "interpretation": zod.string().nullish(),
+  "observations": zod.array(zod.string()).optional(),
   "errorMessage": zod.string().nullish(),
-  "gradedAt": zod.coerce.date().nullish()
+  "analyzedAt": zod.coerce.date().nullish()
 }))
 })
 
@@ -383,33 +361,43 @@ export const GetSpeakingProgressResponse = zod.object({
   "totalAssignments": zod.number(),
   "completedAssignments": zod.number(),
   "totalAttempts": zod.number(),
-  "averageScore": zod.number().nullish(),
-  "averageContent": zod.number().nullish(),
-  "averageDelivery": zod.number().nullish(),
-  "bestScore": zod.number().nullish(),
+  "answersAnalyzed": zod.number(),
   "units": zod.array(zod.object({
   "unitNumber": zod.number(),
   "title": zod.string(),
   "completed": zod.number(),
-  "total": zod.number(),
-  "averageScore": zod.number().nullish()
+  "total": zod.number()
 })),
   "topics": zod.array(zod.object({
   "topicId": zod.number(),
   "title": zod.string(),
   "unitNumber": zod.number(),
   "responses": zod.number(),
-  "gradedResponses": zod.number(),
-  "averageScore": zod.number().nullish()
+  "analyzedResponses": zod.number()
 })),
   "recent": zod.array(zod.object({
   "id": zod.number(),
   "title": zod.string(),
   "kind": zod.string(),
   "at": zod.coerce.date(),
-  "score": zod.number().nullish(),
   "unitNumber": zod.number().nullish()
 }))
+})
+
+
+/**
+ * @summary The cumulative self-knowledge profile assembled across all answers
+ */
+export const GetSpeakingProfileResponse = zod.object({
+  "evidenceCount": zod.number(),
+  "dimensions": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "reading": zod.string()
+})),
+  "synthesis": zod.string().nullable(),
+  "primaryConflict": zod.string().nullable(),
+  "updatedAt": zod.coerce.date().nullable()
 })
 
 

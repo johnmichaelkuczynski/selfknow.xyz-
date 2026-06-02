@@ -24,6 +24,8 @@ export * from './speakingLectureRef';
 export * from './speakingMetrics';
 export * from './speakingOverview';
 export * from './speakingOverviewTotals';
+export * from './speakingProfile';
+export * from './speakingProfileDimension';
 export * from './speakingProgress';
 export * from './speakingPrompt';
 export * from './speakingPromptMode';

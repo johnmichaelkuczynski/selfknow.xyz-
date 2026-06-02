@@ -8,10 +8,12 @@ import {
   speakingPromptsTable,
   speakingAttemptsTable,
   speakingResponsesTable,
+  speakingProfileTable,
 } from "@workspace/db";
 import { chatText, FAST_MODEL } from "../lib/ai";
 import { gptzeroAiScore } from "../lib/detection";
-import { evaluateResponse } from "../lib/evaluate";
+import { analyzeResponse } from "../lib/analyze";
+import { rebuildProfile } from "../lib/profile";
 
 const router: IRouter = Router();
 
@@ -49,10 +51,12 @@ router.get("/speaking/diagnostics/system", async (_req, res) => {
   );
 
   steps.push(
-    await run("Environment: ANTHROPIC_API_KEY present", async () => {
-      if (!process.env.ANTHROPIC_API_KEY)
-        throw new Error("ANTHROPIC_API_KEY is not set");
-      return `model ${process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-5"}`;
+    await run("Environment: OpenAI integration configured", async () => {
+      if (!process.env.OPENAI_API_KEY)
+        throw new Error("OPENAI_API_KEY is not set");
+      return process.env.OPENAI_BASE_URL
+        ? "key + base URL present"
+        : "key present";
     }),
   );
 
@@ -60,6 +64,14 @@ router.get("/speaking/diagnostics/system", async (_req, res) => {
     await run("Environment: ASSEMBLYAI_API_KEY present", async () => {
       if (!process.env.ASSEMBLYAI_API_KEY)
         throw new Error("ASSEMBLYAI_API_KEY is not set");
+      return "ok";
+    }),
+  );
+
+  steps.push(
+    await run("Environment: GPTZERO_API_KEY present", async () => {
+      if (!process.env.GPTZERO_API_KEY)
+        throw new Error("GPTZERO_API_KEY is not set");
       return "ok";
     }),
   );
@@ -82,7 +94,7 @@ router.get("/speaking/diagnostics/system", async (_req, res) => {
   );
 
   steps.push(
-    await run("Database: speaking course seeded", async () => {
+    await run("Database: KnowThySelf course seeded", async () => {
       const t = await db.select().from(speakingTopicsTable);
       const l = await db.select().from(speakingLecturesTable);
       const a = await db.select().from(speakingAssignmentsTable);
@@ -108,20 +120,17 @@ router.get("/speaking/diagnostics/system", async (_req, res) => {
   );
 
   steps.push(
-    await run("Anthropic grader: evaluate a sample written answer", async () => {
-      const evaluation = await evaluateResponse({
+    await run("OpenAI analyst: read a sample answer", async () => {
+      const analysis = await analyzeResponse({
         mode: "written",
-        promptText: "In one sentence, why does eye contact matter when speaking?",
-        rubric: null,
-        guidance: null,
-        targetSeconds: null,
+        promptText: "What are you really chasing in life?",
         transcriptOrText:
-          "Eye contact matters because it builds trust with the audience and keeps them engaged with the speaker's message.",
+          "Honestly? I want people to think I have it all figured out. I say I want freedom, but what I actually chase is the look on people's faces when they're impressed by me.",
         metrics: null,
       });
-      if (typeof evaluation.contentScore !== "number")
-        throw new Error("no contentScore returned");
-      return `contentScore=${evaluation.contentScore} grade=${evaluation.grade}`;
+      if (!analysis.interpretation || analysis.interpretation.length < 10)
+        throw new Error("no interpretation returned");
+      return `headline + ${analysis.observations.length} observations`;
     }),
   );
 
@@ -156,12 +165,12 @@ router.get("/speaking/diagnostics/system", async (_req, res) => {
   res.json({ ok, generatedAt: new Date().toISOString(), steps });
 });
 
-// ---------- Diagnostic 2: synthetic student (written reflection end-to-end) ----------
+// ---------- Diagnostic 2: synthetic student (analysis + profile end-to-end) ----------
 router.post("/speaking/diagnostics/synthetic-run", async (_req, res) => {
   const steps: Step[] = [];
   res.setTimeout(10 * 60 * 1000);
 
-  let writtenPromptId: number | null = null;
+  let promptId: number | null = null;
   let assignmentId: number | null = null;
   let attemptId: number | null = null;
 
@@ -176,15 +185,14 @@ router.post("/speaking/diagnostics/synthetic-run", async (_req, res) => {
   );
 
   steps.push(
-    await run("Find a written reflection prompt", async () => {
-      const written = await db
+    await run("Pick a reflection prompt", async () => {
+      const prompts = await db
         .select()
         .from(speakingPromptsTable)
-        .where(eq(speakingPromptsTable.mode, "written"))
         .orderBy(asc(speakingPromptsTable.id));
-      const prompt = written[0];
-      if (!prompt) throw new Error("no written prompt found in seed");
-      writtenPromptId = prompt.id;
+      const prompt = prompts[0];
+      if (!prompt) throw new Error("no prompt found in seed");
+      promptId = prompt.id;
       assignmentId = prompt.assignmentId;
       return `prompt #${prompt.id} on assignment #${prompt.assignmentId}`;
     }),
@@ -204,24 +212,21 @@ router.post("/speaking/diagnostics/synthetic-run", async (_req, res) => {
   );
 
   steps.push(
-    await run("Submit written response → AI grade + feedback", async () => {
-      if (attemptId == null || writtenPromptId == null)
+    await run("Submit a synthetic answer → AI analysis", async () => {
+      if (attemptId == null || promptId == null)
         throw new Error("attempt or prompt missing");
       const [prompt] = await db
         .select()
         .from(speakingPromptsTable)
-        .where(eq(speakingPromptsTable.id, writtenPromptId));
+        .where(eq(speakingPromptsTable.id, promptId));
       if (!prompt) throw new Error("prompt vanished");
 
       const sampleAnswer =
-        "Before I speak, I picture exactly who is in the room: their goals, what they already know, and what would change their mind. I tailor my opening to a concern they actually hold, use one concrete example from their world, and close by asking for a specific next step so the talk earns its place on their calendar.";
+        "I guess I'd say I'm someone who has it together. I run my own business, I take care of the people around me, I don't really need much from anyone. People come to me for advice. I like being the steady one. I don't love admitting when I'm struggling — it feels like it would let everyone down.";
 
-      const evaluation = await evaluateResponse({
+      const analysis = await analyzeResponse({
         mode: "written",
         promptText: prompt.prompt,
-        rubric: prompt.rubric,
-        guidance: prompt.guidance,
-        targetSeconds: prompt.targetSeconds,
         transcriptOrText: sampleAnswer,
         metrics: null,
       });
@@ -230,70 +235,52 @@ router.post("/speaking/diagnostics/synthetic-run", async (_req, res) => {
         .insert(speakingResponsesTable)
         .values({
           attemptId,
-          promptId: writtenPromptId,
+          promptId,
           mode: "written",
-          status: "graded",
+          status: "analyzed",
           textAnswer: sampleAnswer,
-          contentScore: evaluation.contentScore,
-          deliveryScore: evaluation.deliveryScore,
-          overallScore: evaluation.overallScore,
-          grade: evaluation.grade,
-          summary: evaluation.summary,
-          whatWorked: evaluation.whatWorked,
-          whatToFix: evaluation.whatToFix,
-          gradedAt: new Date(),
+          headline: analysis.headline,
+          interpretation: analysis.interpretation,
+          observations: analysis.observations,
+          analyzedAt: new Date(),
         })
         .returning();
-      if (!saved || saved.status !== "graded")
-        throw new Error("response not graded");
-      return `grade ${evaluation.grade} · content ${evaluation.contentScore} · ${evaluation.whatToFix.length} fixes`;
+      if (!saved || saved.status !== "analyzed")
+        throw new Error("response not analyzed");
+      return `headline + ${analysis.observations.length} observations recorded`;
     }),
   );
 
   steps.push(
-    await run("Finalize attempt → roll up score", async () => {
+    await run("Finalize attempt", async () => {
       if (attemptId == null) throw new Error("no attempt");
-      const responses = await db
-        .select()
-        .from(speakingResponsesTable)
-        .where(eq(speakingResponsesTable.attemptId, attemptId));
-      const graded = responses.filter(
-        (r) => r.status === "graded" && r.overallScore != null,
-      );
-      const overallScore =
-        graded.length > 0
-          ? Math.round(
-              (graded.reduce((s, r) => s + (r.overallScore ?? 0), 0) /
-                graded.length) *
-                100,
-            ) / 100
-          : null;
       const [updated] = await db
         .update(speakingAttemptsTable)
-        .set({ status: "submitted", submittedAt: new Date(), overallScore })
+        .set({ status: "submitted", submittedAt: new Date() })
         .where(eq(speakingAttemptsTable.id, attemptId))
         .returning();
       if (!updated || updated.status !== "submitted")
         throw new Error("attempt not submitted");
-      if (updated.overallScore == null)
-        throw new Error("attempt has no rolled-up score");
-      return `attempt submitted · overall ${updated.overallScore}`;
+      return `attempt #${updated.id} submitted`;
     }),
   );
 
   steps.push(
-    await run("Verify analytics reflect the run", async () => {
-      const submitted = await db
+    await run("Rebuild cumulative profile from answers", async () => {
+      const count = await rebuildProfile();
+      const [profile] = await db
         .select()
-        .from(speakingAttemptsTable)
-        .where(eq(speakingAttemptsTable.status, "submitted"));
-      const graded = await db
-        .select()
-        .from(speakingResponsesTable)
-        .where(eq(speakingResponsesTable.status, "graded"));
-      if (submitted.length < 1) throw new Error("no submitted attempts visible");
-      if (graded.length < 1) throw new Error("no graded responses visible");
-      return `${submitted.length} submitted attempts · ${graded.length} graded responses`;
+        .from(speakingProfileTable)
+        .orderBy(asc(speakingProfileTable.id))
+        .limit(1);
+      if (!profile) throw new Error("no profile row was written");
+      const dims = Array.isArray(profile.dimensions)
+        ? (profile.dimensions as unknown[]).length
+        : 0;
+      if (count < 1) throw new Error("profile reflects no evidence");
+      if (dims < 1 && !profile.synthesis)
+        throw new Error("profile has neither dimensions nor synthesis");
+      return `profile from ${count} answer(s) · ${dims} dimensions`;
     }),
   );
 
@@ -303,7 +290,9 @@ router.post("/speaking/diagnostics/synthetic-run", async (_req, res) => {
       await db
         .delete(speakingAttemptsTable)
         .where(eq(speakingAttemptsTable.id, attemptId));
-      return `removed attempt #${attemptId} (responses cascade)`;
+      // Rebuild so the persisted profile reflects only real answers again.
+      await rebuildProfile();
+      return `removed attempt #${attemptId} (responses cascade) · profile rebuilt`;
     }),
   );
 

@@ -11,6 +11,6 @@ export type SpeakingResponseStatus = typeof SpeakingResponseStatus[keyof typeof 
 
 export const SpeakingResponseStatus = {
   pending: 'pending',
-  graded: 'graded',
+  analyzed: 'analyzed',
   failed: 'failed',
 } as const;

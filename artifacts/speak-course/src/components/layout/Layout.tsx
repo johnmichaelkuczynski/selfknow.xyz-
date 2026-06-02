@@ -1,14 +1,15 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Mic2, Activity, List, LayoutDashboard, Settings } from "lucide-react";
+import { Mic2, Activity, LayoutDashboard, Settings, UserCircle } from "lucide-react";
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
 
   const navItems = [
-    { href: "/", label: "Studio", icon: LayoutDashboard },
-    { href: "/attempts", label: "Recordings", icon: Mic2 },
-    { href: "/progress", label: "Progress", icon: Activity },
+    { href: "/", label: "Course", icon: LayoutDashboard },
+    { href: "/attempts", label: "Reflections", icon: Mic2 },
+    { href: "/profile", label: "Your Portrait", icon: UserCircle },
+    { href: "/progress", label: "Journey", icon: Activity },
     { href: "/diagnostics", label: "Diagnostics", icon: Settings },
   ];
 
@@ -20,10 +21,10 @@ export function Layout({ children }: { children: ReactNode }) {
           <Link href="/">
             <div className="flex items-center gap-2 font-serif text-2xl font-bold text-primary cursor-pointer">
               <Mic2 className="w-8 h-8" />
-              Podium
+              KnowThySelf
             </div>
           </Link>
-          <p className="text-sm text-muted-foreground mt-1 font-medium tracking-wide">Public Speaking Studio</p>
+          <p className="text-sm text-muted-foreground mt-1 font-medium tracking-wide">Voice-Powered Self-Knowledge</p>
         </div>
         
         <nav className="flex-1 px-4 space-y-1">

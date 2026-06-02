@@ -14,8 +14,6 @@ export interface SpeakingAttemptSummary {
   unitNumber: number;
   kind: string;
   status: SpeakingAttemptSummaryStatus;
-  /** @nullable */
-  overallScore?: number | null;
   startedAt: Date;
   /** @nullable */
   submittedAt?: Date | null;

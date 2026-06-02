@@ -27,19 +27,12 @@ export interface SpeakingResponse {
   transcript?: string | null;
   metrics?: SpeakingMetrics | null;
   /** @nullable */
-  contentScore?: number | null;
+  headline?: string | null;
   /** @nullable */
-  deliveryScore?: number | null;
-  /** @nullable */
-  overallScore?: number | null;
-  /** @nullable */
-  grade?: string | null;
-  /** @nullable */
-  summary?: string | null;
-  whatWorked?: string[];
-  whatToFix?: string[];
+  interpretation?: string | null;
+  observations?: string[];
   /** @nullable */
   errorMessage?: string | null;
   /** @nullable */
-  gradedAt?: Date | null;
+  analyzedAt?: Date | null;
 }

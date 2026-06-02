@@ -1,7 +1,7 @@
 import { useGetSpeakingOverview } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "wouter";
-import { ArrowRight, BookOpen, Mic2 } from "lucide-react";
+import { ArrowRight, BookOpen, Mic2, UserCircle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
@@ -23,7 +23,7 @@ export default function Dashboard() {
   if (error || !overview) {
     return (
       <div className="p-8 text-center bg-destructive/10 text-destructive rounded-lg">
-        Failed to load studio dashboard. Please try again.
+        Failed to load the course. Please try again.
       </div>
     );
   }
@@ -32,10 +32,11 @@ export default function Dashboard() {
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
         <h1 className="text-4xl font-serif font-bold text-foreground">
-          Welcome to the Studio
+          Begin with yourself
         </h1>
-        <p className="text-muted-foreground mt-2 text-lg">
-          {overview.title}
+        <p className="text-muted-foreground mt-2 text-lg max-w-2xl leading-relaxed">
+          {overview.title}. Read each short lesson, then speak your honest answer out loud. Every
+          response is read back to you — candidly — and woven into a cumulative portrait of who you are.
         </p>
       </div>
 
@@ -43,7 +44,7 @@ export default function Dashboard() {
         <Card className="border-secondary border-t-4">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Assignments Completed
+              Sessions Completed
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -56,17 +57,33 @@ export default function Dashboard() {
         <Card className="border-primary border-t-4">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Attempts
+              Reflections Recorded
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{overview.totals.attemptsCount}</div>
           </CardContent>
         </Card>
+
+        <Link href="/profile">
+          <Card className="border-muted-foreground border-t-4 hover:shadow-md transition-shadow cursor-pointer group h-full">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                <UserCircle className="w-4 h-4" /> Your Portrait
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-base font-medium flex items-center justify-between group-hover:text-primary transition-colors">
+                <span>See who you're becoming</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
 
       <div className="space-y-6">
-        <h2 className="text-2xl font-serif font-semibold">Your Modules</h2>
+        <h2 className="text-2xl font-serif font-semibold">The Four Units</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {overview.units.map((unit) => (
             <Card key={unit.unitNumber} className="hover:shadow-md transition-shadow group">
@@ -89,17 +106,17 @@ export default function Dashboard() {
                 <div className="flex items-center gap-4 text-sm text-muted-foreground">
                   <div className="flex items-center gap-1">
                     <BookOpen className="w-4 h-4" />
-                    {unit.lectures.length} Lectures
+                    {unit.lectures.length} Lessons
                   </div>
                   <div className="flex items-center gap-1">
                     <Mic2 className="w-4 h-4" />
-                    {unit.assignments.length} Assignments
+                    {unit.assignments.length} Sessions
                   </div>
                 </div>
 
                 <Link href={`/units/${unit.unitNumber}`}>
                   <div className="mt-6 flex items-center justify-between text-sm font-medium text-secondary-foreground cursor-pointer group-hover:text-primary transition-colors">
-                    <span>Enter Module</span>
+                    <span>Enter Unit</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </div>
                 </Link>

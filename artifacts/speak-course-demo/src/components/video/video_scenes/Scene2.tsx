@@ -6,70 +6,88 @@ export function Scene2() {
 
   useEffect(() => {
     const timers = [
-      setTimeout(() => setPhase(1), 300),
-      setTimeout(() => setPhase(2), 1000),
-      setTimeout(() => setPhase(3), 1500),
-      setTimeout(() => setPhase(4), 2000),
-      setTimeout(() => setPhase(5), 3200),
+      setTimeout(() => setPhase(1), 500),
+      setTimeout(() => setPhase(2), 1500),
+      setTimeout(() => setPhase(3), 2800),
     ];
     return () => timers.forEach(t => clearTimeout(t));
   }, []);
 
-  const topics = [
-    "Managing Nerves",
-    "Breath & Projection",
-    "Posture & Presence",
-    "Structuring a Message"
-  ];
-
   return (
     <motion.div 
-      className="absolute inset-0 flex items-center justify-start pl-[10vw] z-10"
-      initial={{ opacity: 0, x: 100 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -100 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      className="absolute inset-0 flex items-center justify-center z-10"
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, y: -30, filter: "blur(10px)" }}
+      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="flex flex-col gap-8 max-w-[40vw]">
-        <motion.h2 
-          className="text-[4vw] font-display font-bold text-[#1A1A1A] leading-tight"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: phase >= 1 ? 1 : 0, y: phase >= 1 ? 0 : 20 }}
-          transition={{ duration: 0.6 }}
-        >
-          A Four-Week<br/>
-          <span className="text-[#9E1B1B]">Journey.</span>
-        </motion.h2>
+      <div className="w-[85vw] max-w-5xl bg-[var(--color-bg-muted)] border border-[var(--color-primary)]/20 p-16 rounded-3xl shadow-2xl relative overflow-hidden flex flex-col items-center">
+        
+        <motion.div 
+          className="absolute inset-0 bg-[var(--color-primary)]/5"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: phase >= 1 ? 1 : 0 }}
+          transition={{ duration: 2 }}
+        />
 
-        <div className="flex flex-col gap-4">
-          {topics.map((topic, i) => (
-            <motion.div 
-              key={i}
-              className="flex items-center gap-4 bg-white/80 p-4 rounded-xl shadow-sm border border-[#E5B824]/20"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: phase >= 2 + i * 0.5 ? 1 : 0, x: phase >= 2 + i * 0.5 ? 0 : -20 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20, delay: i * 0.1 }}
-            >
-              <div className="w-8 h-8 rounded-full bg-[#E5B824]/20 flex items-center justify-center text-[#9E1B1B] font-bold">
-                {i + 1}
-              </div>
-              <span className="text-[1.5vw] text-[#4A4A4A] font-medium">{topic}</span>
-            </motion.div>
-          ))}
+        <div className="relative z-10 flex flex-col items-center w-full">
+          <motion.div 
+            className="w-16 h-16 rounded-full bg-[var(--color-secondary)]/10 flex items-center justify-center mb-8"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: phase >= 1 ? 1 : 0, opacity: phase >= 1 ? 1 : 0 }}
+            transition={{ type: "spring", stiffness: 200, damping: 20 }}
+          >
+            <div className="w-6 h-6 rounded-full bg-[var(--color-secondary)] animate-pulse" />
+          </motion.div>
+
+          <motion.p 
+            className="text-[var(--color-secondary)] uppercase tracking-widest text-sm mb-6 font-semibold"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: phase >= 1 ? 1 : 0, y: phase >= 1 ? 0 : 10 }}
+            transition={{ duration: 0.8 }}
+          >
+            Session 01 • The Surface
+          </motion.p>
+          
+          <motion.h2 
+            className="text-[4vw] font-display font-medium text-[var(--color-text-primary)] text-center leading-tight max-w-4xl"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: phase >= 2 ? 1 : 0, y: phase >= 2 ? 0 : 20 }}
+            transition={{ duration: 1 }}
+          >
+            "When do you feel most like yourself?"
+          </motion.h2>
+
+          <motion.div 
+            className="mt-16 flex items-center justify-center w-full gap-2"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: phase >= 3 ? 1 : 0 }}
+            transition={{ duration: 1 }}
+          >
+            <div className="text-[var(--color-text-secondary)] mr-4 text-sm font-light uppercase tracking-widest">
+              Recording
+            </div>
+            <div className="flex items-center gap-1 h-12 w-64 justify-center">
+              {Array.from({ length: 30 }).map((_, i) => (
+                <motion.div
+                  key={i}
+                  className="w-1.5 bg-[var(--color-secondary)]/60 rounded-full"
+                  animate={phase >= 3 ? {
+                    height: ['10%', `${Math.random() * 90 + 10}%`, '10%']
+                  } : { height: '10%' }}
+                  transition={{
+                    duration: 0.5 + Math.random() * 0.8,
+                    repeat: Infinity,
+                    delay: i * 0.05,
+                    ease: "easeInOut"
+                  }}
+                />
+              ))}
+            </div>
+          </motion.div>
+
         </div>
       </div>
-
-      {/* Floating 29 topics badge */}
-      <motion.div
-        className="absolute right-[15vw] top-[30vh] w-64 h-64 rounded-full bg-[#9E1B1B] flex flex-col items-center justify-center text-white shadow-2xl"
-        initial={{ scale: 0, rotate: -45 }}
-        animate={{ scale: phase >= 3 ? 1 : 0, rotate: phase >= 3 ? 0 : -45 }}
-        transition={{ type: "spring", stiffness: 200, damping: 15 }}
-      >
-        <span className="text-[5vw] font-display font-bold leading-none">29</span>
-        <span className="text-[1.5vw] uppercase tracking-widest mt-2 text-[#E5B824]">Topics</span>
-      </motion.div>
-
     </motion.div>
   );
 }

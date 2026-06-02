@@ -22,6 +22,7 @@ This app (student app `qr-course`, demo `qr-course-demo`, `api-server`) carries 
 - Also swap the practice math-symbol pad/tab labels in scenes if they're subject-specific (logic glyphs ¬∧∨ vs math %×÷√π).
 - A stale exported demo `.mp4` may sit in the repo root with the OLD subject in its filename (e.g. `CRITICAL-THINKING-*.mp4`) — delete it; it's migration residue.
 - Artifact package names stay `@workspace/qr-course*` — do NOT rename packages/slugs; only content/branding changes.
+- **OpenAPI operation prose drifts silently:** `lib/api-spec/openapi.yaml` carries subject/behavior wording in tag `description`, operation `summary`, and per-status response `description` (e.g. "transcribes and evaluates it", "Graded response", "Evaluation upstream failure", "roll up the overall score"). These don't break typecheck and aren't in the seed, so they survive a content-only pass — but they violate the contract-first claim. Grep the spec for the old behavior verbs and regenerate (`pnpm --filter @workspace/api-spec run codegen`) after editing.
 
 **Marketing-artifact typecheck noise:** `clearthink-marketing` typecheck fails on PRE-EXISTING errors in `src/lib/video/hooks.ts` (`window`/`document` not found — missing DOM lib) and a framer-motion `ease` union mismatch. These are scaffold noise unrelated to content edits; confirm via `git diff --stat` that you only touched scene text, don't chase them.
 
