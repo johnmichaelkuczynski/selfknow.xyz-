@@ -155,3 +155,9 @@ id = "eN-1FJPiRZH21JIHx6EJU"
 uri = "file://artifacts/speak-course-marketing/public/audio/vo_brand.mp3"
 type = "audio"
 title = "vo_brand"
+
+[[outputs]]
+id = "qCuiJeXKzUekQV3jCKoWk"
+uri = "file://artifacts/speak-course/PROMO_YOUTUBE_DESCRIPTION.md"
+type = "text"
+title = "KnowThySelf — YouTube Video Description"
