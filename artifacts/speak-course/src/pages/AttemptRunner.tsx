@@ -18,6 +18,18 @@ import { useToast } from "@/hooks/use-toast";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { kindLabel } from "@/lib/utils";
 
+function extForType(type: string): string {
+  const t = type.toLowerCase();
+  if (t.includes("mpeg") || t.includes("mp3")) return "mp3";
+  if (t.includes("wav")) return "wav";
+  if (t.includes("aac")) return "aac";
+  if (t.includes("m4a") || t.includes("mp4") || t.includes("x-m4a")) return "m4a";
+  if (t.includes("flac")) return "flac";
+  if (t.includes("ogg") || t.includes("oga")) return "ogg";
+  if (t.includes("video")) return "webm";
+  return "webm";
+}
+
 export default function AttemptRunner() {
   const [, params] = useRoute("/attempts/:attemptId");
   const attemptId = params?.attemptId ? parseInt(params.attemptId, 10) : 0;
@@ -81,14 +93,16 @@ export default function AttemptRunner() {
     if (!activePrompt || !recordedBlob) return;
 
     const fallbackType = recordedBlob.mediaKind === "video" ? "video/webm" : "audio/webm";
+    const contentType = recordedBlob.blob.type || fallbackType;
+    const ext = extForType(contentType);
 
     try {
       // 1. Get upload URL
       const { uploadURL, objectPath } = await requestUploadUrl.mutateAsync({
         data: {
-          name: `recording-${activePrompt.id}.webm`,
+          name: `recording-${activePrompt.id}.${ext}`,
           size: recordedBlob.blob.size,
-          contentType: recordedBlob.blob.type || fallbackType
+          contentType
         }
       });
       

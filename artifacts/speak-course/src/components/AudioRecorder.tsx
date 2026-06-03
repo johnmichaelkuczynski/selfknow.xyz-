@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Mic, Square, Play, Pause, RotateCcw, Video, AudioLines } from "lucide-react";
+import { Mic, Square, Play, Pause, RotateCcw, Video, AudioLines, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type MediaKind = "audio" | "video";
@@ -28,6 +28,7 @@ export function AudioRecorder({ onRecordingComplete, disabled }: AudioRecorderPr
   const kindRef = useRef<MediaKind>("audio");
   const livePreviewRef = useRef<HTMLVideoElement | null>(null);
   const playbackVideoRef = useRef<HTMLVideoElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -169,6 +170,64 @@ export function AudioRecorder({ onRecordingComplete, disabled }: AudioRecorderPr
     setIsPlaying(false);
   };
 
+  const mimeFromExtension = (name: string): string => {
+    const ext = name.split(".").pop()?.toLowerCase() ?? "";
+    const map: Record<string, string> = {
+      mp3: "audio/mpeg",
+      wav: "audio/wav",
+      m4a: "audio/mp4",
+      aac: "audio/aac",
+      ogg: "audio/ogg",
+      oga: "audio/ogg",
+      flac: "audio/flac",
+      webm: "audio/webm",
+    };
+    return map[ext] ?? "";
+  };
+
+  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0];
+    e.target.value = ""; // allow re-selecting the same file
+    if (!selected) return;
+
+    const looksAudio = selected.type.startsWith("audio/") || /\.(mp3|wav|m4a|aac|ogg|oga|flac|webm)$/i.test(selected.name);
+    if (!looksAudio) {
+      alert("Please upload an audio file (MP3, WAV, M4A, etc.).");
+      return;
+    }
+
+    // Some browsers leave file.type empty for certain audio files — infer it
+    // from the extension so the stored Content-Type (and playback) stay correct.
+    const file =
+      selected.type && selected.type.startsWith("audio/")
+        ? selected
+        : new File([selected], selected.name, {
+            type: mimeFromExtension(selected.name) || "audio/webm",
+          });
+
+    // Clear any prior recording/upload state
+    resetRecording();
+    kindRef.current = "audio";
+
+    const url = URL.createObjectURL(file);
+
+    const durationMs = await new Promise<number>((resolve) => {
+      const probe = new Audio();
+      probe.preload = "metadata";
+      probe.onloadedmetadata = () => {
+        const d = probe.duration;
+        resolve(Number.isFinite(d) && d > 0 ? Math.round(d * 1000) : 0);
+      };
+      probe.onerror = () => resolve(0);
+      probe.src = url;
+    });
+
+    setRecordedBlob(file);
+    setRecordedUrl(url);
+    setDuration(durationMs);
+    onRecordingComplete(file, durationMs, "audio");
+  };
+
   const isVideo = kindRef.current === "video";
 
   return (
@@ -303,6 +362,38 @@ export function AudioRecorder({ onRecordingComplete, disabled }: AudioRecorderPr
             "Click to start speaking"
           )}
         </div>
+
+        {/* Upload fallback — only before recording and before a clip exists */}
+        {!recordedBlob && !isRecording && (
+          <div className="flex flex-col items-center gap-2 pt-1">
+            <div className="flex items-center gap-3 w-full max-w-[200px] text-[11px] uppercase tracking-wider text-muted-foreground/60">
+              <span className="h-px flex-1 bg-border" />
+              or
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.flac"
+              className="hidden"
+              onChange={handleFileSelected}
+              disabled={disabled}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={disabled}
+              className={cn(
+                "inline-flex items-center gap-2 text-sm font-medium transition-colors",
+                disabled
+                  ? "text-muted-foreground/50 cursor-not-allowed"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Upload className="w-4 h-4" /> Upload a recording (MP3, WAV)
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

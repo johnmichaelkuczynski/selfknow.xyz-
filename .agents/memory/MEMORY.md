@@ -1,3 +1,5 @@
 - [Course subject migration](course-subject-migration.md) — rebranding/subject-swapping this AI-course app touches far more than seed.ts; checklist of the non-obvious surfaces.
 - [video-js scene import quirk](video-js-scene-imports.md) — DESIGN subagent's generated scene files import animations with an off-by-one relative path; fix with the `@/lib/video` alias.
 - [Podium speak-course design](speak-course-design.md) — intentional scope choices (GPTZero diagnostics-only, 502-on-AI-fail, DB-direct synthetic spoken path) so reviews don't re-flag them.
+- [Object storage stale-secret 401](object-storage-stale-secrets.md) — sidecar 401 on signing = inherited/stale bucket secrets; setupObjectStorage won't self-heal, user must delete secrets.
+- [rg match display artifact](rg-match-display-artifact.md) — ripgrep matched text can render as "n" in bash output; verify with `read` before assuming corruption.
