@@ -1,18 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { 
   useGetSpeakingAttempt, 
   getGetSpeakingAttemptQueryKey, 
   useSubmitSpeakingResponse, 
   useFinalizeSpeakingAttempt 
 } from "@workspace/api-client-react";
-import { useRoute, useLocation } from "wouter";
+import { useRoute } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AudioRecorder } from "@/components/AudioRecorder";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, CheckCircle2, AlertTriangle, ArrowRight, Mic2, Eye } from "lucide-react";
+import { Loader2, CheckCircle2, AlertTriangle, ArrowRight, Mic2, Eye, RotateCcw, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { kindLabel } from "@/lib/utils";
@@ -31,7 +31,6 @@ function recordingSrc(objectPath: string): string {
 export default function AttemptRunner() {
   const [, params] = useRoute("/attempts/:attemptId");
   const attemptId = params?.attemptId ? parseInt(params.attemptId, 10) : 0;
-  const [, setLocation] = useLocation();
   const { toast } = useToast();
 
   const [activePromptId, setActivePromptId] = useState<number | null>(null);
@@ -48,17 +47,6 @@ export default function AttemptRunner() {
 
   const submitResponse = useSubmitSpeakingResponse();
   const finalizeAttempt = useFinalizeSpeakingAttempt();
-
-  // When nothing is being answered, fall back to the first unanswered prompt in
-  // order. Runs as an effect (never during render) so it can't fight with the
-  // explicit navigation in the submit handlers.
-  useEffect(() => {
-    if (!attempt || attempt.status === "submitted" || activePromptId) return;
-    const next = (attempt.prompts || []).find(
-      p => !attempt.responses.some(r => r.promptId === p.id),
-    );
-    if (next) setActivePromptId(next.id);
-  }, [attempt, activePromptId]);
 
   if (isLoading) {
     return (
@@ -80,16 +68,29 @@ export default function AttemptRunner() {
 
   const isFinalized = attempt.status === 'submitted';
   const prompts = attempt.prompts || [];
-
-  const activePrompt = prompts.find(p => p.id === activePromptId);
   const isAllAnswered = prompts.length > 0 && prompts.every(p => attempt.responses.some(r => r.promptId === p.id));
 
   const handleRecordingComplete = (blob: Blob, durationMs: number, mediaKind: "audio" | "video") => {
     setRecordedBlob({ blob, durationMs, mediaKind });
   };
 
-  const handleSubmitSpoken = async () => {
-    if (!activePrompt || !recordedBlob) return;
+  // Start (or restart) answering a specific prompt. Prompts can be answered in
+  // any order, and an already-answered prompt can be redone at any time.
+  const startAnswer = (promptId: number) => {
+    const existing = attempt.responses.find(r => r.promptId === promptId);
+    setActivePromptId(promptId);
+    setRecordedBlob(null);
+    setWrittenAnswer(existing?.textAnswer ?? "");
+  };
+
+  const cancelAnswer = () => {
+    setActivePromptId(null);
+    setRecordedBlob(null);
+    setWrittenAnswer("");
+  };
+
+  const handleSubmitSpoken = async (promptId: number) => {
+    if (!recordedBlob) return;
 
     const fallbackType = recordedBlob.mediaKind === "video" ? "video/webm" : "audio/webm";
     const contentType = recordedBlob.blob.type || fallbackType;
@@ -119,11 +120,11 @@ export default function AttemptRunner() {
         recordingObjectPath: string;
       };
 
-      // 2. Submit response
+      // 2. Submit response (server upserts: any prior answer is replaced).
       await submitResponse.mutateAsync({
         attemptId,
         data: {
-          promptId: activePrompt.id,
+          promptId,
           mode: "spoken",
           recordingObjectPath,
           mediaKind: recordedBlob.mediaKind,
@@ -137,15 +138,10 @@ export default function AttemptRunner() {
       });
       
       setRecordedBlob(null);
-
-      // Advance using FRESH server data (await the refetch) and pick the first
-      // still-unanswered prompt in order — never stale closure state.
-      const { data: fresh } = await refetch();
-      const answered = fresh?.responses ?? [];
-      const next = (fresh?.prompts ?? prompts).find(
-        p => !answered.some(r => r.promptId === p.id),
-      );
-      setActivePromptId(next ? next.id : null);
+      // Return to the overview so the user can freely pick what to do next —
+      // but only if they haven't already switched to another prompt mid-submit.
+      setActivePromptId(prev => (prev === promptId ? null : prev));
+      refetch();
 
     } catch (err: any) {
       toast({
@@ -158,14 +154,14 @@ export default function AttemptRunner() {
     }
   };
 
-  const handleSubmitWritten = async () => {
-    if (!activePrompt || !writtenAnswer.trim()) return;
+  const handleSubmitWritten = async (promptId: number) => {
+    if (!writtenAnswer.trim()) return;
     
     try {
       await submitResponse.mutateAsync({
         attemptId,
         data: {
-          promptId: activePrompt.id,
+          promptId,
           mode: "written",
           textAnswer: writtenAnswer
         }
@@ -177,15 +173,10 @@ export default function AttemptRunner() {
       });
       
       setWrittenAnswer("");
-
-      // Advance using FRESH server data (await the refetch) and pick the first
-      // still-unanswered prompt in order — never stale closure state.
-      const { data: fresh } = await refetch();
-      const answered = fresh?.responses ?? [];
-      const next = (fresh?.prompts ?? prompts).find(
-        p => !answered.some(r => r.promptId === p.id),
-      );
-      setActivePromptId(next ? next.id : null);
+      // Return to the overview so the user can freely pick what to do next —
+      // but only if they haven't already switched to another prompt mid-submit.
+      setActivePromptId(prev => (prev === promptId ? null : prev));
+      refetch();
 
     } catch (err: any) {
       toast({
@@ -232,12 +223,231 @@ export default function AttemptRunner() {
         )}
       </div>
 
-      {!isFinalized && !activePrompt && isAllAnswered && (
+      {!isFinalized && (
+        <p className="text-sm text-muted-foreground">
+          Answer the prompts in whatever order you like — and re-record or rewrite any answer whenever you want.
+        </p>
+      )}
+
+      {/* Prompts */}
+      <div className="space-y-6">
+        {prompts.map((prompt, idx) => {
+          const response = attempt.responses.find(r => r.promptId === prompt.id);
+          const isActive = !isFinalized && activePromptId === prompt.id;
+          const isPending = response?.status === 'pending';
+          const isFailed = response?.status === 'failed';
+          const isAnalyzed = response?.status === 'analyzed';
+
+          const borderClass = isActive
+            ? 'border-l-primary shadow-md'
+            : isAnalyzed
+              ? 'border-l-primary/60'
+              : response
+                ? 'border-l-muted-foreground'
+                : 'border-l-muted';
+
+          return (
+            <Card key={prompt.id} className={`overflow-hidden border-l-4 ${borderClass}`}>
+              <CardContent className="p-6 space-y-5">
+                {/* Header */}
+                <div className="flex-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <Badge variant="outline" className="text-primary border-primary bg-primary/5 uppercase tracking-wider font-bold text-xs">
+                      Prompt {idx + 1}
+                    </Badge>
+                    {response ? (
+                      isPending ? (
+                        <Badge variant="secondary"><Loader2 className="w-3 h-3 mr-1 animate-spin" /> Reading…</Badge>
+                      ) : isFailed ? (
+                        <Badge variant="destructive">Failed</Badge>
+                      ) : (
+                        <Badge variant="secondary" className="bg-secondary/20 text-secondary-foreground"><CheckCircle2 className="w-3 h-3 mr-1" /> Answered</Badge>
+                      )
+                    ) : (
+                      <Badge variant="outline" className="text-muted-foreground">Unanswered</Badge>
+                    )}
+                    {prompt.targetSeconds && (
+                      <Badge variant="secondary">Target: {prompt.targetSeconds}s</Badge>
+                    )}
+                  </div>
+                  <div className="text-xl font-serif font-medium leading-relaxed text-foreground">
+                    {prompt.prompt}
+                  </div>
+                </div>
+
+                {isActive && prompt.guidance && (
+                  <div className="p-4 bg-muted/50 rounded-lg text-sm text-muted-foreground border">
+                    <strong>Guidance:</strong> {prompt.guidance}
+                  </div>
+                )}
+
+                {isActive ? (
+                  /* Answering / re-answering inline */
+                  prompt.mode === "spoken" ? (
+                    <div className="space-y-4">
+                      <AudioRecorder 
+                        onRecordingComplete={handleRecordingComplete} 
+                        disabled={isUploading || submitResponse.isPending}
+                      />
+                      <div className="flex justify-end gap-2">
+                        <Button variant="ghost" onClick={cancelAnswer} disabled={isUploading || submitResponse.isPending}>
+                          Cancel
+                        </Button>
+                        <Button 
+                          size="lg"
+                          onClick={() => handleSubmitSpoken(prompt.id)}
+                          disabled={!recordedBlob || isUploading || submitResponse.isPending}
+                        >
+                          {isUploading || submitResponse.isPending ? (
+                            <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Processing…</>
+                          ) : (
+                            <><Mic2 className="w-5 h-5 mr-2" /> {response ? "Submit New Recording" : "Submit Recording"}</>
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <Textarea 
+                        value={writtenAnswer}
+                        onChange={e => setWrittenAnswer(e.target.value)}
+                        placeholder="Type your answer here..."
+                        className="min-h-[200px] text-lg p-6 border-muted-foreground/30 focus-visible:ring-primary"
+                        disabled={submitResponse.isPending}
+                      />
+                      <div className="flex justify-end gap-2">
+                        <Button variant="ghost" onClick={cancelAnswer} disabled={submitResponse.isPending}>
+                          Cancel
+                        </Button>
+                        <Button 
+                          size="lg"
+                          onClick={() => handleSubmitWritten(prompt.id)}
+                          disabled={!writtenAnswer.trim() || submitResponse.isPending}
+                        >
+                          {submitResponse.isPending ? (
+                            <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Saving…</>
+                          ) : (
+                            <>{response ? "Save New Answer" : "Submit Answer"} <ArrowRight className="w-5 h-5 ml-2" /></>
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  )
+                ) : response ? (
+                  /* Answered (not currently editing): show recording + reading */
+                  <div className="bg-muted/30 rounded-lg p-4 border space-y-6">
+                    {response.mode === 'spoken' && response.recordingObjectPath && (
+                      <div>
+                        {response.mediaKind === 'video' ? (
+                          <video
+                            controls
+                            playsInline
+                            src={recordingSrc(response.recordingObjectPath)}
+                            className="w-full max-w-md rounded-lg bg-black aspect-video"
+                          />
+                        ) : (
+                          <audio controls src={recordingSrc(response.recordingObjectPath)} className="w-full h-10" />
+                        )}
+                      </div>
+                    )}
+
+                    {isPending ? (
+                      <div className="flex items-center justify-center p-6 text-muted-foreground gap-3">
+                        <Loader2 className="w-6 h-6 animate-spin" />
+                        <span>Transcribing and reading your answer...</span>
+                      </div>
+                    ) : isFailed ? (
+                      <div className="flex items-center justify-center p-6 text-destructive gap-3">
+                        <AlertTriangle className="w-6 h-6" />
+                        <span>{response.errorMessage || "Analysis failed. Please try again."}</span>
+                      </div>
+                    ) : (
+                      <div className="space-y-6">
+                        {response.transcript && (
+                          <div>
+                            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">What you said</div>
+                            <div className="text-sm leading-relaxed italic">"{response.transcript}"</div>
+                          </div>
+                        )}
+                        
+                        {response.textAnswer && (
+                          <div>
+                            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">What you wrote</div>
+                            <div className="text-sm leading-relaxed italic">"{response.textAnswer}"</div>
+                          </div>
+                        )}
+                        
+                        {(response.headline || response.interpretation || (response.observations?.length ?? 0) > 0) && (
+                          <div className="space-y-4 pt-4 border-t">
+                            <div className="flex items-center gap-2 text-primary">
+                              <Eye className="w-4 h-4" />
+                              <span className="text-xs font-bold uppercase tracking-wider">The Reading</span>
+                            </div>
+
+                            {response.headline && (
+                              <div className="text-lg font-serif font-semibold leading-snug text-foreground">
+                                {response.headline}
+                              </div>
+                            )}
+
+                            {response.interpretation && (
+                              <div className="text-sm leading-relaxed text-foreground">
+                                <MarkdownRenderer content={response.interpretation} />
+                              </div>
+                            )}
+
+                            {response.observations && response.observations.length > 0 && (
+                              <div>
+                                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">What gave you away</div>
+                                <ul className="list-disc pl-4 space-y-1.5 text-sm">
+                                  {response.observations.map((item, i) => <li key={i}>{item}</li>)}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {!isFinalized && !isPending && (
+                      <div className="flex justify-end pt-2 border-t">
+                        <Button variant="outline" size="sm" onClick={() => startAnswer(prompt.id)}>
+                          {prompt.mode === 'spoken' ? (
+                            <><RotateCcw className="w-4 h-4 mr-2" /> Re-record</>
+                          ) : (
+                            <><Pencil className="w-4 h-4 mr-2" /> Edit answer</>
+                          )}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  /* Unanswered (not currently editing) */
+                  !isFinalized && (
+                    <div className="flex justify-end">
+                      <Button onClick={() => startAnswer(prompt.id)}>
+                        {prompt.mode === 'spoken' ? (
+                          <><Mic2 className="w-4 h-4 mr-2" /> Answer</>
+                        ) : (
+                          <>Answer <ArrowRight className="w-4 h-4 ml-2" /></>
+                        )}
+                      </Button>
+                    </div>
+                  )
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* Finalize CTA */}
+      {!isFinalized && isAllAnswered && (
         <Card className="border-secondary border-2 bg-secondary/5">
           <CardContent className="p-8 text-center flex flex-col items-center">
             <CheckCircle2 className="w-16 h-16 text-secondary mb-4" />
             <h2 className="text-2xl font-serif font-bold mb-2">Every prompt answered</h2>
-            <p className="text-muted-foreground mb-6">You've spoken to every prompt in this session. Finalize to fold these readings into your cumulative portrait.</p>
+            <p className="text-muted-foreground mb-6">You've spoken to every prompt in this session. You can still re-record any answer before finalizing. When you're ready, finalize to fold these readings into your cumulative portrait.</p>
             <Button 
               size="lg" 
               onClick={handleFinalize}
@@ -250,194 +460,6 @@ export default function AttemptRunner() {
           </CardContent>
         </Card>
       )}
-
-      {/* Active Prompt View */}
-      {!isFinalized && activePrompt && (
-        <div className="space-y-6">
-          <Card className="border-primary/20 shadow-md">
-            <CardContent className="p-8">
-              <div className="flex justify-between items-start mb-6">
-                <Badge variant="outline" className="text-primary border-primary bg-primary/5 uppercase tracking-wider font-bold">
-                  Prompt {prompts.findIndex(p => p.id === activePrompt.id) + 1} of {prompts.length}
-                </Badge>
-                {activePrompt.targetSeconds && (
-                  <Badge variant="secondary">Target: {activePrompt.targetSeconds}s</Badge>
-                )}
-              </div>
-              
-              <div className="text-2xl font-serif font-medium leading-relaxed text-foreground">
-                {activePrompt.prompt}
-              </div>
-              
-              {activePrompt.guidance && (
-                <div className="mt-6 p-4 bg-muted/50 rounded-lg text-sm text-muted-foreground border">
-                  <strong>Guidance:</strong> {activePrompt.guidance}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {activePrompt.mode === "spoken" ? (
-            <div className="space-y-4">
-              <AudioRecorder 
-                onRecordingComplete={handleRecordingComplete} 
-                disabled={isUploading || submitResponse.isPending}
-              />
-              <div className="flex justify-end">
-                <Button 
-                  size="lg"
-                  onClick={handleSubmitSpoken}
-                  disabled={!recordedBlob || isUploading || submitResponse.isPending}
-                  className="w-full sm:w-auto"
-                >
-                  {isUploading || submitResponse.isPending ? (
-                    <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Processing...</>
-                  ) : (
-                    <><Mic2 className="w-5 h-5 mr-2" /> Submit Recording</>
-                  )}
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <Textarea 
-                value={writtenAnswer}
-                onChange={e => setWrittenAnswer(e.target.value)}
-                placeholder="Type your answer here..."
-                className="min-h-[200px] text-lg p-6 border-muted-foreground/30 focus-visible:ring-primary"
-                disabled={submitResponse.isPending}
-              />
-              <div className="flex justify-end">
-                <Button 
-                  size="lg"
-                  onClick={handleSubmitWritten}
-                  disabled={!writtenAnswer.trim() || submitResponse.isPending}
-                  className="w-full sm:w-auto"
-                >
-                  {submitResponse.isPending ? (
-                    <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Saving...</>
-                  ) : (
-                    <>Submit Answer <ArrowRight className="w-5 h-5 ml-2" /></>
-                  )}
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Answered Prompts History */}
-      <div className="space-y-6 mt-12">
-        <h3 className="text-xl font-serif font-bold border-b pb-2">What you said — and what it reveals</h3>
-        
-        {prompts.map((prompt, idx) => {
-          const response = attempt.responses.find(r => r.promptId === prompt.id);
-          
-          if (!response) {
-            if (isFinalized) return null; // shouldn't happen, but just in case
-            return (
-              <Card key={prompt.id} className="opacity-50">
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div className="font-medium text-muted-foreground">Prompt {idx + 1}: Unanswered</div>
-                  {activePromptId !== prompt.id && (
-                    <Button variant="ghost" size="sm" onClick={() => setActivePromptId(prompt.id)}>Answer Now</Button>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          }
-
-          const isPending = response.status === 'pending';
-          const isFailed = response.status === 'failed';
-          const isAnalyzed = response.status === 'analyzed';
-
-          return (
-            <Card key={prompt.id} className={`overflow-hidden border-l-4 ${isAnalyzed ? 'border-l-primary' : 'border-l-muted-foreground'}`}>
-              <CardContent className="p-6 space-y-6">
-                <div className="flex-1">
-                  <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Prompt {idx + 1}</div>
-                  <div className="font-medium">{prompt.prompt}</div>
-                </div>
-
-                <div className="bg-muted/30 rounded-lg p-4 border">
-                  {response.mode === 'spoken' && response.recordingObjectPath && (
-                    <div className="mb-4">
-                      {response.mediaKind === 'video' ? (
-                        <video
-                          controls
-                          playsInline
-                          src={recordingSrc(response.recordingObjectPath)}
-                          className="w-full max-w-md rounded-lg bg-black aspect-video"
-                        />
-                      ) : (
-                        <audio controls src={recordingSrc(response.recordingObjectPath)} className="w-full h-10" />
-                      )}
-                    </div>
-                  )}
-                  
-                  {isPending ? (
-                    <div className="flex items-center justify-center p-6 text-muted-foreground gap-3">
-                      <Loader2 className="w-6 h-6 animate-spin" />
-                      <span>Transcribing and reading your answer...</span>
-                    </div>
-                  ) : isFailed ? (
-                    <div className="flex items-center justify-center p-6 text-destructive gap-3">
-                      <AlertTriangle className="w-6 h-6" />
-                      <span>{response.errorMessage || "Analysis failed. Please try again."}</span>
-                    </div>
-                  ) : (
-                    <div className="space-y-6">
-                      {response.transcript && (
-                        <div>
-                          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">What you said</div>
-                          <div className="text-sm leading-relaxed italic">"{response.transcript}"</div>
-                        </div>
-                      )}
-                      
-                      {response.textAnswer && (
-                        <div>
-                          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">What you wrote</div>
-                          <div className="text-sm leading-relaxed italic">"{response.textAnswer}"</div>
-                        </div>
-                      )}
-                      
-                      {(response.headline || response.interpretation || (response.observations?.length ?? 0) > 0) && (
-                        <div className="space-y-4 pt-4 border-t">
-                          <div className="flex items-center gap-2 text-primary">
-                            <Eye className="w-4 h-4" />
-                            <span className="text-xs font-bold uppercase tracking-wider">The Reading</span>
-                          </div>
-
-                          {response.headline && (
-                            <div className="text-lg font-serif font-semibold leading-snug text-foreground">
-                              {response.headline}
-                            </div>
-                          )}
-
-                          {response.interpretation && (
-                            <div className="text-sm leading-relaxed text-foreground">
-                              <MarkdownRenderer content={response.interpretation} />
-                            </div>
-                          )}
-
-                          {response.observations && response.observations.length > 0 && (
-                            <div>
-                              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">What gave you away</div>
-                              <ul className="list-disc pl-4 space-y-1.5 text-sm">
-                                {response.observations.map((item, i) => <li key={i}>{item}</li>)}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
     </div>
   );
 }
