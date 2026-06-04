@@ -1,8 +1,10 @@
 import { useGetSpeakingOverview } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "wouter";
-import { ArrowRight, BookOpen, Mic2, UserCircle } from "lucide-react";
+import { ArrowRight, BookOpen, Mic2, UserCircle, CheckCircle2, CircleDot, Circle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
 
 export default function Dashboard() {
   const { data: overview, isLoading, error } = useGetSpeakingOverview();
@@ -85,44 +87,84 @@ export default function Dashboard() {
       <div className="space-y-6">
         <h2 className="text-2xl font-serif font-semibold">The Four Units</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {overview.units.map((unit) => (
-            <Card key={unit.unitNumber} className="hover:shadow-md transition-shadow group">
-              <CardContent className="p-6">
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <div className="text-sm font-medium text-primary mb-1">
-                      Unit {unit.unitNumber}
+          {overview.units.map((unit) => {
+            // A unit's extent of completion is driven purely by how many of its
+            // sessions (assignments) have been submitted vs. the total.
+            const totalSessions = unit.assignments.length;
+            const doneSessions = unit.assignments.filter((a) => a.status === "submitted").length;
+            const hasInProgress = unit.assignments.some((a) => a.status === "in_progress");
+            const pct = totalSessions > 0 ? Math.round((doneSessions / totalSessions) * 100) : 0;
+            const isComplete = totalSessions > 0 && doneSessions === totalSessions;
+            const isStarted = doneSessions > 0 || hasInProgress;
+
+            return (
+              <Card
+                key={unit.unitNumber}
+                className={`hover:shadow-md transition-shadow group ${isComplete ? "border-secondary border-l-4" : isStarted ? "border-primary/40 border-l-4" : ""}`}
+              >
+                <CardContent className="p-6">
+                  <div className="flex justify-between items-start gap-3 mb-4">
+                    <div>
+                      <div className="text-sm font-medium text-primary mb-1">
+                        Unit {unit.unitNumber}
+                      </div>
+                      <h3 className="text-xl font-bold">{unit.title}</h3>
                     </div>
-                    <h3 className="text-xl font-bold">{unit.title}</h3>
+                    {isComplete ? (
+                      <Badge className="bg-secondary/15 text-secondary-foreground border border-secondary/30 shrink-0 gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Completed
+                      </Badge>
+                    ) : isStarted ? (
+                      <Badge variant="outline" className="text-primary border-primary/40 bg-primary/5 shrink-0 gap-1">
+                        <CircleDot className="w-3.5 h-3.5" /> In progress
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-muted-foreground shrink-0 gap-1">
+                        <Circle className="w-3.5 h-3.5" /> Not started
+                      </Badge>
+                    )}
                   </div>
-                </div>
-                
-                {unit.summary && (
-                  <p className="text-muted-foreground text-sm mb-6 line-clamp-2">
-                    {unit.summary}
-                  </p>
-                )}
 
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <BookOpen className="w-4 h-4" />
-                    {unit.lectures.length} Lessons
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Mic2 className="w-4 h-4" />
-                    {unit.assignments.length} Sessions
-                  </div>
-                </div>
+                  {unit.summary && (
+                    <p className="text-muted-foreground text-sm mb-6 line-clamp-2">
+                      {unit.summary}
+                    </p>
+                  )}
 
-                <Link href={`/units/${unit.unitNumber}`}>
-                  <div className="mt-6 flex items-center justify-between text-sm font-medium text-secondary-foreground cursor-pointer group-hover:text-primary transition-colors">
-                    <span>Enter Unit</span>
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  <div className="mb-6 space-y-2">
+                    <div className="flex items-center justify-between text-xs font-medium">
+                      <span className={isComplete ? "text-secondary-foreground" : "text-muted-foreground"}>
+                        {doneSessions} / {totalSessions} session{totalSessions === 1 ? "" : "s"} complete
+                      </span>
+                      <span className="text-muted-foreground">{pct}%</span>
+                    </div>
+                    <Progress
+                      value={pct}
+                      className={isComplete ? "[&>div]:bg-secondary" : ""}
+                    />
                   </div>
-                </Link>
-              </CardContent>
-            </Card>
-          ))}
+
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                      <BookOpen className="w-4 h-4" />
+                      {unit.lectures.length} Lessons
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Mic2 className="w-4 h-4" />
+                      {unit.assignments.length} Sessions
+                    </div>
+                  </div>
+
+                  <Link href={`/units/${unit.unitNumber}`}>
+                    <div className="mt-6 flex items-center justify-between text-sm font-medium text-secondary-foreground cursor-pointer group-hover:text-primary transition-colors">
+                      <span>{isComplete ? "Review Unit" : isStarted ? "Continue Unit" : "Enter Unit"}</span>
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    </div>
+                  </Link>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
     </div>
