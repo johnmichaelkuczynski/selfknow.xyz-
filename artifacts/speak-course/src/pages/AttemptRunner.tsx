@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { 
   useGetSpeakingAttempt, 
   getGetSpeakingAttemptQueryKey, 
@@ -49,6 +49,17 @@ export default function AttemptRunner() {
   const submitResponse = useSubmitSpeakingResponse();
   const finalizeAttempt = useFinalizeSpeakingAttempt();
 
+  // When nothing is being answered, fall back to the first unanswered prompt in
+  // order. Runs as an effect (never during render) so it can't fight with the
+  // explicit navigation in the submit handlers.
+  useEffect(() => {
+    if (!attempt || attempt.status === "submitted" || activePromptId) return;
+    const next = (attempt.prompts || []).find(
+      p => !attempt.responses.some(r => r.promptId === p.id),
+    );
+    if (next) setActivePromptId(next.id);
+  }, [attempt, activePromptId]);
+
   if (isLoading) {
     return (
       <div className="space-y-6 max-w-4xl mx-auto">
@@ -69,16 +80,6 @@ export default function AttemptRunner() {
 
   const isFinalized = attempt.status === 'submitted';
   const prompts = attempt.prompts || [];
-  
-  // Find the first unanswered prompt if not finalized
-  if (!isFinalized && !activePromptId && prompts.length > 0) {
-    const unanswered = prompts.find(p => !attempt.responses.some(r => r.promptId === p.id));
-    if (unanswered) {
-      setActivePromptId(unanswered.id);
-    } else {
-      // All answered, wait for finalize
-    }
-  }
 
   const activePrompt = prompts.find(p => p.id === activePromptId);
   const isAllAnswered = prompts.length > 0 && prompts.every(p => attempt.responses.some(r => r.promptId === p.id));
@@ -136,16 +137,16 @@ export default function AttemptRunner() {
       });
       
       setRecordedBlob(null);
-      refetch();
-      
-      // Move to next if available
-      const nextUnanswered = prompts.find(p => p.id !== activePrompt.id && !attempt.responses.some(r => r.promptId === p.id));
-      if (nextUnanswered) {
-        setActivePromptId(nextUnanswered.id);
-      } else {
-        setActivePromptId(null);
-      }
-      
+
+      // Advance using FRESH server data (await the refetch) and pick the first
+      // still-unanswered prompt in order — never stale closure state.
+      const { data: fresh } = await refetch();
+      const answered = fresh?.responses ?? [];
+      const next = (fresh?.prompts ?? prompts).find(
+        p => !answered.some(r => r.promptId === p.id),
+      );
+      setActivePromptId(next ? next.id : null);
+
     } catch (err: any) {
       toast({
         title: "Submission failed",
@@ -176,16 +177,16 @@ export default function AttemptRunner() {
       });
       
       setWrittenAnswer("");
-      refetch();
-      
-      // Move to next if available
-      const nextUnanswered = prompts.find(p => p.id !== activePrompt.id && !attempt.responses.some(r => r.promptId === p.id));
-      if (nextUnanswered) {
-        setActivePromptId(nextUnanswered.id);
-      } else {
-        setActivePromptId(null);
-      }
-      
+
+      // Advance using FRESH server data (await the refetch) and pick the first
+      // still-unanswered prompt in order — never stale closure state.
+      const { data: fresh } = await refetch();
+      const answered = fresh?.responses ?? [];
+      const next = (fresh?.prompts ?? prompts).find(
+        p => !answered.some(r => r.promptId === p.id),
+      );
+      setActivePromptId(next ? next.id : null);
+
     } catch (err: any) {
       toast({
         title: "Submission failed",
