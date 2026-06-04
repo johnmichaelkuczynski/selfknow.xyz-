@@ -20,8 +20,6 @@ This is a pnpm workspace. The deployable artifacts:
 | --- | --- | --- |
 | `@workspace/api-server` | `api-server` | Express API mounted at `/api`. Owns the DB, object storage, AssemblyAI transcription, OpenAI analysis, and diagnostics. |
 | `@workspace/speak-course` | `speak-course` | User-facing KnowThySelf web app — the actual course. Served at the root (`/`). |
-| `@workspace/speak-course-demo` | `speak-course-demo` | Screencast-style product demo video (with audio), exported as MP4 from the preview pane. |
-| `@workspace/speak-course-marketing` | `speak-course-marketing` | Marketing / promo video for the product (with audio). |
 
 Shared contracts and libraries live in `lib/` (OpenAPI spec, generated hooks/validators, etc.). See `artifacts/speak-course/README.md` and `artifacts/speak-course/BLUEPRINT.md` for product and architecture detail.
 
