@@ -5,7 +5,15 @@ import {
   text,
   timestamp,
   jsonb,
+  customType,
 } from "drizzle-orm/pg-core";
+
+// Postgres BYTEA column — stores raw binary (e.g. recorded audio bytes).
+const bytea = customType<{ data: Buffer; default: false }>({
+  dataType() {
+    return "bytea";
+  },
+});
 
 export const speakingTopicsTable = pgTable("speaking_topics", {
   id: serial("id").primaryKey(),
@@ -85,6 +93,20 @@ export const speakingResponsesTable = pgTable("speaking_responses", {
   observations: jsonb("observations"), // string[] of specific tells/signals
   errorMessage: text("error_message"),
   analyzedAt: timestamp("analyzed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+// Raw recorded audio bytes, stored directly in Postgres so the app does not
+// depend on external object storage. Referenced by responses via the synthetic
+// path token `db:<token>` in recording_object_path.
+export const speakingRecordingsTable = pgTable("speaking_recordings", {
+  id: serial("id").primaryKey(),
+  token: text("token").notNull().unique(),
+  mimeType: text("mime_type").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  data: bytea("data").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

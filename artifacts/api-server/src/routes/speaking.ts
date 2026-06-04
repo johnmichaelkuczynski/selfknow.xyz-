@@ -1,4 +1,5 @@
-import { Router, type IRouter, type Request, type Response } from "express";
+import { randomUUID } from "node:crypto";
+import { Router, raw, type IRouter, type Request, type Response } from "express";
 import { eq, asc, desc, inArray } from "drizzle-orm";
 import {
   db,
@@ -8,6 +9,7 @@ import {
   speakingPromptsTable,
   speakingAttemptsTable,
   speakingResponsesTable,
+  speakingRecordingsTable,
   speakingProfileTable,
 } from "@workspace/db";
 import {
@@ -388,6 +390,76 @@ router.get("/speaking/attempts/:attemptId", async (req, res): Promise<void> => {
   }
   res.json(GetSpeakingAttemptResponse.parse(await serializeAttempt(attempt)));
 });
+
+// Accept raw recorded audio/video bytes directly and store them in Postgres.
+// This removes the dependency on external object storage. Returns a synthetic
+// path token (`db:<token>`) that is later passed as `recordingObjectPath`.
+const MAX_RECORDING_BYTES = 50 * 1024 * 1024; // 50 MB
+
+// Only media is ever stored here, so reject anything else. This also prevents
+// the same-origin serve endpoint from being abused to host executable content.
+function isAllowedRecordingMime(mime: string): boolean {
+  return mime.startsWith("audio/") || mime.startsWith("video/");
+}
+
+router.post(
+  "/speaking/recordings",
+  raw({ type: () => true, limit: MAX_RECORDING_BYTES }),
+  async (req: Request, res: Response): Promise<void> => {
+    const buffer = req.body;
+    if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
+      res.status(400).json({ error: "empty recording body" });
+      return;
+    }
+
+    const mimeType =
+      req.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase() ?? "";
+    if (!isAllowedRecordingMime(mimeType)) {
+      res
+        .status(415)
+        .json({ error: "only audio or video recordings are accepted" });
+      return;
+    }
+
+    const token = randomUUID();
+
+    await db.insert(speakingRecordingsTable).values({
+      token,
+      mimeType,
+      byteSize: buffer.length,
+      data: buffer,
+    });
+
+    res.json({ recordingObjectPath: `db:${token}` });
+  },
+);
+
+// Serve stored recording bytes back for playback.
+router.get(
+  "/speaking/recordings/:token",
+  async (req: Request, res: Response): Promise<void> => {
+    const token = String(req.params.token);
+    const [row] = await db
+      .select()
+      .from(speakingRecordingsTable)
+      .where(eq(speakingRecordingsTable.token, token));
+    if (!row) {
+      res.status(404).json({ error: "recording not found" });
+      return;
+    }
+
+    // Defense in depth: only ever reflect a known media type, and forbid
+    // content-type sniffing so stored bytes can't be reinterpreted as HTML/JS.
+    const safeMime = isAllowedRecordingMime(row.mimeType)
+      ? row.mimeType
+      : "application/octet-stream";
+    res.setHeader("Content-Type", safeMime);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Length", String(row.byteSize));
+    res.setHeader("Cache-Control", "private, max-age=31536000, immutable");
+    res.send(row.data);
+  },
+);
 
 router.post(
   "/speaking/attempts/:attemptId/responses",

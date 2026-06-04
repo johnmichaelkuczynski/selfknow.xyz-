@@ -1,5 +1,32 @@
 import { AssemblyAI } from "assemblyai";
+import { eq } from "drizzle-orm";
+import { db, speakingRecordingsTable } from "@workspace/db";
 import { ObjectStorageService } from "./objectStorage";
+
+/**
+ * Load the raw audio bytes for a recording reference. Recordings created by
+ * this app are stored directly in Postgres and referenced by the synthetic
+ * token `db:<token>`. Any other path is treated as an object-storage entity
+ * (legacy / fallback path).
+ */
+async function loadRecordingBuffer(objectPath: string): Promise<Buffer> {
+  if (objectPath.startsWith("db:")) {
+    const token = objectPath.slice(3);
+    const [row] = await db
+      .select()
+      .from(speakingRecordingsTable)
+      .where(eq(speakingRecordingsTable.token, token));
+    if (!row) {
+      throw new Error(`Recording not found for token "${token}"`);
+    }
+    return row.data;
+  }
+
+  const storage = new ObjectStorageService();
+  const file = await storage.getObjectEntityFile(objectPath);
+  const [buffer] = await file.download();
+  return buffer;
+}
 
 export interface SpeechMetrics {
   durationSeconds: number;
@@ -150,9 +177,7 @@ export async function transcribeRecording(
   objectPath: string,
 ): Promise<TranscriptionResult> {
   const apiKey = getApiKey();
-  const storage = new ObjectStorageService();
-  const file = await storage.getObjectEntityFile(objectPath);
-  const [buffer] = await file.download();
+  const buffer = await loadRecordingBuffer(objectPath);
 
   const client = new AssemblyAI({ apiKey });
   const uploadUrl = await client.files.upload(buffer);

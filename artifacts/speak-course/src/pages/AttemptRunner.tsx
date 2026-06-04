@@ -2,7 +2,6 @@ import { useState } from "react";
 import { 
   useGetSpeakingAttempt, 
   getGetSpeakingAttemptQueryKey, 
-  useRequestUploadUrl, 
   useSubmitSpeakingResponse, 
   useFinalizeSpeakingAttempt 
 } from "@workspace/api-client-react";
@@ -18,16 +17,15 @@ import { useToast } from "@/hooks/use-toast";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { kindLabel } from "@/lib/utils";
 
-function extForType(type: string): string {
-  const t = type.toLowerCase();
-  if (t.includes("mpeg") || t.includes("mp3")) return "mp3";
-  if (t.includes("wav")) return "wav";
-  if (t.includes("aac")) return "aac";
-  if (t.includes("m4a") || t.includes("mp4") || t.includes("x-m4a")) return "m4a";
-  if (t.includes("flac")) return "flac";
-  if (t.includes("ogg") || t.includes("oga")) return "ogg";
-  if (t.includes("video")) return "webm";
-  return "webm";
+// Build a playback URL for a stored recording. Recordings created by this app
+// live in the database and are referenced by a `db:<token>` path; anything else
+// is a legacy object-storage entity.
+function recordingSrc(objectPath: string): string {
+  const base = import.meta.env.BASE_URL;
+  if (objectPath.startsWith("db:")) {
+    return `${base}api/speaking/recordings/${objectPath.slice(3)}`;
+  }
+  return `${base}api/storage${objectPath}`;
 }
 
 export default function AttemptRunner() {
@@ -39,6 +37,7 @@ export default function AttemptRunner() {
   const [activePromptId, setActivePromptId] = useState<number | null>(null);
   const [writtenAnswer, setWrittenAnswer] = useState("");
   const [recordedBlob, setRecordedBlob] = useState<{blob: Blob, durationMs: number, mediaKind: "audio" | "video"} | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   
   const { data: attempt, isLoading, error, refetch } = useGetSpeakingAttempt(attemptId, {
     query: {
@@ -47,7 +46,6 @@ export default function AttemptRunner() {
     }
   });
 
-  const requestUploadUrl = useRequestUploadUrl();
   const submitResponse = useSubmitSpeakingResponse();
   const finalizeAttempt = useFinalizeSpeakingAttempt();
 
@@ -94,36 +92,39 @@ export default function AttemptRunner() {
 
     const fallbackType = recordedBlob.mediaKind === "video" ? "video/webm" : "audio/webm";
     const contentType = recordedBlob.blob.type || fallbackType;
-    const ext = extForType(contentType);
 
+    setIsUploading(true);
     try {
-      // 1. Get upload URL
-      const { uploadURL, objectPath } = await requestUploadUrl.mutateAsync({
-        data: {
-          name: `recording-${activePrompt.id}.${ext}`,
-          size: recordedBlob.blob.size,
-          contentType
-        }
-      });
-      
-      // 2. Upload to GCS
-      const res = await fetch(uploadURL, {
-        method: "PUT",
+      // 1. Upload the raw audio bytes straight to our own API, which stores
+      // them in the database (no external object storage involved).
+      const res = await fetch(`${import.meta.env.BASE_URL}api/speaking/recordings`, {
+        method: "POST",
         body: recordedBlob.blob,
-        headers: { "Content-Type": recordedBlob.blob.type || fallbackType }
+        headers: { "Content-Type": contentType }
       });
-      
+
       if (!res.ok) {
-        throw new Error("Failed to upload recording");
+        let detail = `HTTP ${res.status}`;
+        try {
+          const body = await res.json();
+          if (body?.error) detail = body.error;
+        } catch {
+          /* ignore non-JSON error bodies */
+        }
+        throw new Error(`Failed to save recording: ${detail}`);
       }
-      
-      // 3. Submit response
+
+      const { recordingObjectPath } = (await res.json()) as {
+        recordingObjectPath: string;
+      };
+
+      // 2. Submit response
       await submitResponse.mutateAsync({
         attemptId,
         data: {
           promptId: activePrompt.id,
           mode: "spoken",
-          recordingObjectPath: objectPath,
+          recordingObjectPath,
           mediaKind: recordedBlob.mediaKind,
           durationMs: recordedBlob.durationMs
         }
@@ -151,6 +152,8 @@ export default function AttemptRunner() {
         description: err.message || "Failed to submit recording. Please try again.",
         variant: "destructive"
       });
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -277,16 +280,16 @@ export default function AttemptRunner() {
             <div className="space-y-4">
               <AudioRecorder 
                 onRecordingComplete={handleRecordingComplete} 
-                disabled={requestUploadUrl.isPending || submitResponse.isPending}
+                disabled={isUploading || submitResponse.isPending}
               />
               <div className="flex justify-end">
                 <Button 
                   size="lg"
                   onClick={handleSubmitSpoken}
-                  disabled={!recordedBlob || requestUploadUrl.isPending || submitResponse.isPending}
+                  disabled={!recordedBlob || isUploading || submitResponse.isPending}
                   className="w-full sm:w-auto"
                 >
-                  {requestUploadUrl.isPending || submitResponse.isPending ? (
+                  {isUploading || submitResponse.isPending ? (
                     <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Processing...</>
                   ) : (
                     <><Mic2 className="w-5 h-5 mr-2" /> Submit Recording</>
@@ -362,11 +365,11 @@ export default function AttemptRunner() {
                         <video
                           controls
                           playsInline
-                          src={`/api/storage${response.recordingObjectPath}`}
+                          src={recordingSrc(response.recordingObjectPath)}
                           className="w-full max-w-md rounded-lg bg-black aspect-video"
                         />
                       ) : (
-                        <audio controls src={`/api/storage${response.recordingObjectPath}`} className="w-full h-10" />
+                        <audio controls src={recordingSrc(response.recordingObjectPath)} className="w-full h-10" />
                       )}
                     </div>
                   )}
