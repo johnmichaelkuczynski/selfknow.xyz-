@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Router, raw, type IRouter, type Request, type Response } from "express";
-import { eq, asc, desc, inArray } from "drizzle-orm";
+import { eq, and, asc, desc, inArray } from "drizzle-orm";
 import {
   db,
   speakingTopicsTable,
@@ -126,7 +126,7 @@ function serializeResponse(row: ResponseRow) {
   };
 }
 
-async function buildAssignmentSummary(a: AssignmentRow) {
+async function buildAssignmentSummary(a: AssignmentRow, userId: string) {
   const prompts = await db
     .select({ mode: speakingPromptsTable.mode })
     .from(speakingPromptsTable)
@@ -134,7 +134,12 @@ async function buildAssignmentSummary(a: AssignmentRow) {
   const attempts = await db
     .select()
     .from(speakingAttemptsTable)
-    .where(eq(speakingAttemptsTable.assignmentId, a.id))
+    .where(
+      and(
+        eq(speakingAttemptsTable.assignmentId, a.id),
+        eq(speakingAttemptsTable.userId, userId),
+      ),
+    )
     .orderBy(asc(speakingAttemptsTable.id));
   const submitted = attempts.filter((x) => x.status === "submitted");
   const inProgress = attempts.find((x) => x.status === "in_progress");
@@ -156,7 +161,7 @@ async function buildAssignmentSummary(a: AssignmentRow) {
   };
 }
 
-async function buildUnit(unitNumber: number) {
+async function buildUnit(unitNumber: number, userId: string) {
   const lectures = await db
     .select({
       id: speakingLecturesTable.id,
@@ -174,7 +179,7 @@ async function buildUnit(unitNumber: number) {
     .orderBy(asc(speakingAssignmentsTable.position));
 
   const assignmentSummaries = await Promise.all(
-    assignments.map(buildAssignmentSummary),
+    assignments.map((a) => buildAssignmentSummary(a, userId)),
   );
 
   const meta = UNIT_TITLES[unitNumber] ?? {
@@ -217,14 +222,20 @@ async function serializeAttempt(attempt: AttemptRow) {
   };
 }
 
-router.get("/speaking/overview", async (_req, res) => {
-  const units = await Promise.all([1, 2, 3, 4].map(buildUnit));
+router.get("/speaking/overview", async (req, res) => {
+  const userId = req.userId!;
+  const units = await Promise.all(
+    [1, 2, 3, 4].map((n) => buildUnit(n, userId)),
+  );
   const assignmentsTotal = units.reduce((s, u) => s + u.assignments.length, 0);
   const assignmentsCompleted = units.reduce(
     (s, u) => s + u.assignments.filter((a) => a.status === "submitted").length,
     0,
   );
-  const allAttempts = await db.select().from(speakingAttemptsTable);
+  const allAttempts = await db
+    .select()
+    .from(speakingAttemptsTable)
+    .where(eq(speakingAttemptsTable.userId, userId));
 
   res.json(
     GetSpeakingOverviewResponse.parse({
@@ -245,7 +256,7 @@ router.get("/speaking/units/:unitNumber", async (req, res): Promise<void> => {
     res.status(404).json({ error: "unit not found" });
     return;
   }
-  const unit = await buildUnit(unitNumber);
+  const unit = await buildUnit(unitNumber, req.userId!);
   res.json(GetSpeakingUnitResponse.parse(unit));
 });
 
@@ -323,10 +334,16 @@ router.post(
       return;
     }
 
+    const userId = req.userId!;
     const existing = await db
       .select()
       .from(speakingAttemptsTable)
-      .where(eq(speakingAttemptsTable.assignmentId, assignmentId))
+      .where(
+        and(
+          eq(speakingAttemptsTable.assignmentId, assignmentId),
+          eq(speakingAttemptsTable.userId, userId),
+        ),
+      )
       .orderBy(desc(speakingAttemptsTable.id));
     const resume = existing.find((a) => a.status === "in_progress");
 
@@ -335,7 +352,7 @@ router.post(
       (
         await db
           .insert(speakingAttemptsTable)
-          .values({ assignmentId })
+          .values({ assignmentId, userId })
           .returning()
       )[0]!;
 
@@ -343,10 +360,11 @@ router.post(
   },
 );
 
-router.get("/speaking/attempts", async (_req, res) => {
+router.get("/speaking/attempts", async (req, res) => {
   const attempts = await db
     .select()
     .from(speakingAttemptsTable)
+    .where(eq(speakingAttemptsTable.userId, req.userId!))
     .orderBy(desc(speakingAttemptsTable.id));
   const assignmentIds = [...new Set(attempts.map((a) => a.assignmentId))];
   const assignments = assignmentIds.length
@@ -383,7 +401,12 @@ router.get("/speaking/attempts/:attemptId", async (req, res): Promise<void> => {
   const [attempt] = await db
     .select()
     .from(speakingAttemptsTable)
-    .where(eq(speakingAttemptsTable.id, attemptId));
+    .where(
+      and(
+        eq(speakingAttemptsTable.id, attemptId),
+        eq(speakingAttemptsTable.userId, req.userId!),
+      ),
+    );
   if (!attempt) {
     res.status(404).json({ error: "attempt not found" });
     return;
@@ -424,6 +447,7 @@ router.post(
     const token = randomUUID();
 
     await db.insert(speakingRecordingsTable).values({
+      userId: req.userId!,
       token,
       mimeType,
       byteSize: buffer.length,
@@ -442,7 +466,12 @@ router.get(
     const [row] = await db
       .select()
       .from(speakingRecordingsTable)
-      .where(eq(speakingRecordingsTable.token, token));
+      .where(
+        and(
+          eq(speakingRecordingsTable.token, token),
+          eq(speakingRecordingsTable.userId, req.userId!),
+        ),
+      );
     if (!row) {
       res.status(404).json({ error: "recording not found" });
       return;
@@ -479,7 +508,12 @@ router.post(
     const [attempt] = await db
       .select()
       .from(speakingAttemptsTable)
-      .where(eq(speakingAttemptsTable.id, attemptId));
+      .where(
+        and(
+          eq(speakingAttemptsTable.id, attemptId),
+          eq(speakingAttemptsTable.userId, req.userId!),
+        ),
+      );
     if (!attempt) {
       res.status(404).json({ error: "attempt not found" });
       return;
@@ -510,6 +544,29 @@ router.post(
       return;
     }
 
+    // Ownership guard: a db:<token> recording must belong to the caller before
+    // we transcribe it. Reject up front so one user can never analyze another
+    // user's recording by replaying their token.
+    if (
+      body.mode === "spoken" &&
+      body.recordingObjectPath?.startsWith("db:")
+    ) {
+      const token = body.recordingObjectPath.slice(3);
+      const [owned] = await db
+        .select({ id: speakingRecordingsTable.id })
+        .from(speakingRecordingsTable)
+        .where(
+          and(
+            eq(speakingRecordingsTable.token, token),
+            eq(speakingRecordingsTable.userId, req.userId!),
+          ),
+        );
+      if (!owned) {
+        res.status(404).json({ error: "recording not found" });
+        return;
+      }
+    }
+
     // Upsert: remove any prior response for this (attempt, prompt) pair.
     const prior = await db
       .select()
@@ -527,7 +584,10 @@ router.post(
       let metrics: Record<string, number> | null = null;
 
       if (body.mode === "spoken") {
-        const result = await transcribeRecording(body.recordingObjectPath!);
+        const result = await transcribeRecording(
+          body.recordingObjectPath!,
+          req.userId!,
+        );
         transcript = result.transcript;
         metrics = result.metrics as unknown as Record<string, number>;
       }
@@ -547,6 +607,7 @@ router.post(
         .insert(speakingResponsesTable)
         .values({
           attemptId,
+          userId: req.userId!,
           promptId: body.promptId,
           mode: body.mode,
           status: "analyzed",
@@ -566,7 +627,7 @@ router.post(
       // Best-effort: rebuild the cumulative profile after each new reading.
       // A profile-synthesis failure must not fail the user's submission.
       try {
-        await rebuildProfile();
+        await rebuildProfile(req.userId!);
       } catch (profileError) {
         req.log.error(
           { err: profileError },
@@ -581,6 +642,7 @@ router.post(
       req.log.error({ err: error }, "Speaking response analysis failed");
       await db.insert(speakingResponsesTable).values({
         attemptId,
+        userId: req.userId!,
         promptId: body.promptId,
         mode: body.mode,
         status: "failed",
@@ -606,7 +668,12 @@ router.post(
     const [attempt] = await db
       .select()
       .from(speakingAttemptsTable)
-      .where(eq(speakingAttemptsTable.id, attemptId));
+      .where(
+        and(
+          eq(speakingAttemptsTable.id, attemptId),
+          eq(speakingAttemptsTable.userId, req.userId!),
+        ),
+      );
     if (!attempt) {
       res.status(404).json({ error: "attempt not found" });
       return;
@@ -624,10 +691,16 @@ router.post(
   },
 );
 
-router.get("/speaking/progress", async (_req, res) => {
-  const units = await Promise.all([1, 2, 3, 4].map(buildUnit));
+router.get("/speaking/progress", async (req, res) => {
+  const userId = req.userId!;
+  const units = await Promise.all(
+    [1, 2, 3, 4].map((n) => buildUnit(n, userId)),
+  );
   const allAssignments = await db.select().from(speakingAssignmentsTable);
-  const attempts = await db.select().from(speakingAttemptsTable);
+  const attempts = await db
+    .select()
+    .from(speakingAttemptsTable)
+    .where(eq(speakingAttemptsTable.userId, userId));
   const submitted = attempts.filter((a) => a.status === "submitted");
 
   const totalAssignments = allAssignments.length;
@@ -636,7 +709,10 @@ router.get("/speaking/progress", async (_req, res) => {
     0,
   );
 
-  const allResponses = await db.select().from(speakingResponsesTable);
+  const allResponses = await db
+    .select()
+    .from(speakingResponsesTable)
+    .where(eq(speakingResponsesTable.userId, userId));
   const analyzedResponses = allResponses.filter((r) => r.status === "analyzed");
 
   const unitProgress = units.map((u) => ({
@@ -706,11 +782,11 @@ router.get("/speaking/progress", async (_req, res) => {
   );
 });
 
-router.get("/speaking/profile", async (_req, res) => {
+router.get("/speaking/profile", async (req, res) => {
   const [profile] = await db
     .select()
     .from(speakingProfileTable)
-    .orderBy(asc(speakingProfileTable.id))
+    .where(eq(speakingProfileTable.userId, req.userId!))
     .limit(1);
 
   res.json(

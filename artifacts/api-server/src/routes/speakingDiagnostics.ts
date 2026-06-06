@@ -17,6 +17,10 @@ import { rebuildProfile } from "../lib/profile";
 
 const router: IRouter = Router();
 
+// The synthetic end-to-end run writes a throwaway attempt/response and a profile
+// row. Scope them to a reserved id so the probe never touches a real user's data.
+const DIAGNOSTIC_USER_ID = "__diagnostics__";
+
 type Step = {
   name: string;
   ok: boolean;
@@ -203,7 +207,11 @@ router.post("/speaking/diagnostics/synthetic-run", async (_req, res) => {
       if (assignmentId == null) throw new Error("no assignment resolved");
       const [created] = await db
         .insert(speakingAttemptsTable)
-        .values({ assignmentId, status: "in_progress" })
+        .values({
+          assignmentId,
+          userId: DIAGNOSTIC_USER_ID,
+          status: "in_progress",
+        })
         .returning();
       if (!created) throw new Error("could not create attempt");
       attemptId = created.id;
@@ -235,6 +243,7 @@ router.post("/speaking/diagnostics/synthetic-run", async (_req, res) => {
         .insert(speakingResponsesTable)
         .values({
           attemptId,
+          userId: DIAGNOSTIC_USER_ID,
           promptId,
           mode: "written",
           status: "analyzed",
@@ -267,11 +276,11 @@ router.post("/speaking/diagnostics/synthetic-run", async (_req, res) => {
 
   steps.push(
     await run("Rebuild cumulative profile from answers", async () => {
-      const count = await rebuildProfile();
+      const count = await rebuildProfile(DIAGNOSTIC_USER_ID);
       const [profile] = await db
         .select()
         .from(speakingProfileTable)
-        .orderBy(asc(speakingProfileTable.id))
+        .where(eq(speakingProfileTable.userId, DIAGNOSTIC_USER_ID))
         .limit(1);
       if (!profile) throw new Error("no profile row was written");
       const dims = Array.isArray(profile.dimensions)
@@ -291,7 +300,7 @@ router.post("/speaking/diagnostics/synthetic-run", async (_req, res) => {
         .delete(speakingAttemptsTable)
         .where(eq(speakingAttemptsTable.id, attemptId));
       // Rebuild so the persisted profile reflects only real answers again.
-      await rebuildProfile();
+      await rebuildProfile(DIAGNOSTIC_USER_ID);
       return `removed attempt #${attemptId} (responses cascade) · profile rebuilt`;
     }),
   );

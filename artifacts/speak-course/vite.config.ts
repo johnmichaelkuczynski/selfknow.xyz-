@@ -30,7 +30,9 @@ export default defineConfig({
   base: basePath,
   plugins: [
     react(),
-    tailwindcss(),
+    // optimize:false keeps lightningcss from reordering the nested @layer imports
+    // from @clerk/themes/*.css, which otherwise renders the Clerk UI broken in prod.
+    tailwindcss({ optimize: false }),
     runtimeErrorOverlay(),
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined

@@ -1,9 +1,14 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Mic2, Activity, LayoutDashboard, Settings, UserCircle } from "lucide-react";
+import { Mic2, Activity, LayoutDashboard, Settings, UserCircle, LogOut } from "lucide-react";
+import { useUser, useClerk } from "@clerk/react";
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
+  const { user } = useUser();
+  const { signOut } = useClerk();
 
   const navItems = [
     { href: "/", label: "Course", icon: LayoutDashboard },
@@ -12,6 +17,12 @@ export function Layout({ children }: { children: ReactNode }) {
     { href: "/progress", label: "Journey", icon: Activity },
     { href: "/diagnostics", label: "Diagnostics", icon: Settings },
   ];
+
+  const displayName =
+    user?.fullName ||
+    user?.primaryEmailAddress?.emailAddress ||
+    user?.username ||
+    "Your account";
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
@@ -46,6 +57,31 @@ export function Layout({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
+
+        <div className="p-4 border-t border-sidebar-border mt-auto">
+          <div className="flex items-center gap-3 px-2 py-2">
+            {user?.imageUrl ? (
+              <img
+                src={user.imageUrl}
+                alt=""
+                className="w-8 h-8 rounded-full object-cover"
+              />
+            ) : (
+              <UserCircle className="w-8 h-8 text-muted-foreground" />
+            )}
+            <span className="text-sm font-medium truncate flex-1">
+              {displayName}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => signOut({ redirectUrl: basePath || "/" })}
+            className="mt-1 w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+          >
+            <LogOut className="w-5 h-5" />
+            Sign out
+          </button>
+        </div>
       </aside>
 
       {/* Main Content */}

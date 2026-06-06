@@ -1,5 +1,5 @@
 import { AssemblyAI } from "assemblyai";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db, speakingRecordingsTable } from "@workspace/db";
 import { ObjectStorageService } from "./objectStorage";
 
@@ -8,14 +8,25 @@ import { ObjectStorageService } from "./objectStorage";
  * this app are stored directly in Postgres and referenced by the synthetic
  * token `db:<token>`. Any other path is treated as an object-storage entity
  * (legacy / fallback path).
+ *
+ * `userId` scopes the db:<token> lookup to the caller so one user can never
+ * transcribe another user's recording by guessing/replaying their token.
  */
-async function loadRecordingBuffer(objectPath: string): Promise<Buffer> {
+async function loadRecordingBuffer(
+  objectPath: string,
+  userId: string,
+): Promise<Buffer> {
   if (objectPath.startsWith("db:")) {
     const token = objectPath.slice(3);
     const [row] = await db
       .select()
       .from(speakingRecordingsTable)
-      .where(eq(speakingRecordingsTable.token, token));
+      .where(
+        and(
+          eq(speakingRecordingsTable.token, token),
+          eq(speakingRecordingsTable.userId, userId),
+        ),
+      );
     if (!row) {
       throw new Error(`Recording not found for token "${token}"`);
     }
@@ -175,9 +186,10 @@ function computeMetrics(
  */
 export async function transcribeRecording(
   objectPath: string,
+  userId: string,
 ): Promise<TranscriptionResult> {
   const apiKey = getApiKey();
-  const buffer = await loadRecordingBuffer(objectPath);
+  const buffer = await loadRecordingBuffer(objectPath, userId);
 
   const client = new AssemblyAI({ apiKey });
   const uploadUrl = await client.files.upload(buffer);

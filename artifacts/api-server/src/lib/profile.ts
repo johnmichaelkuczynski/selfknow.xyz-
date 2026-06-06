@@ -1,4 +1,4 @@
-import { eq, asc } from "drizzle-orm";
+import { eq, and, asc } from "drizzle-orm";
 import {
   db,
   speakingResponsesTable,
@@ -43,11 +43,16 @@ interface EvidenceItem {
   observations: string[];
 }
 
-async function gatherEvidence(): Promise<EvidenceItem[]> {
+async function gatherEvidence(userId: string): Promise<EvidenceItem[]> {
   const responses = await db
     .select()
     .from(speakingResponsesTable)
-    .where(eq(speakingResponsesTable.status, "analyzed"))
+    .where(
+      and(
+        eq(speakingResponsesTable.userId, userId),
+        eq(speakingResponsesTable.status, "analyzed"),
+      ),
+    )
     .orderBy(asc(speakingResponsesTable.id));
   if (responses.length === 0) return [];
 
@@ -115,8 +120,10 @@ const SYSTEM = [
  * Synthesizes the cumulative profile from all analyzed answers. Throws on
  * upstream/parse failure so callers can decide whether to surface it.
  */
-export async function synthesizeProfile(): Promise<ProfileResult | null> {
-  const evidence = await gatherEvidence();
+export async function synthesizeProfile(
+  userId: string,
+): Promise<ProfileResult | null> {
+  const evidence = await gatherEvidence(userId);
   if (evidence.length === 0) return null;
   const hasCapstone = evidence.some((e) => e.isCapstone);
 
@@ -156,22 +163,31 @@ export async function synthesizeProfile(): Promise<ProfileResult | null> {
   return { dimensions, synthesis, primaryConflict };
 }
 
-/** Recomputes and persists the cumulative profile. Returns evidence count. */
-export async function rebuildProfile(): Promise<number> {
+/**
+ * Recomputes and persists one user's cumulative profile from their own analyzed
+ * answers. Returns that user's evidence count.
+ */
+export async function rebuildProfile(userId: string): Promise<number> {
   const evidence = await db
     .select({ id: speakingResponsesTable.id })
     .from(speakingResponsesTable)
-    .where(eq(speakingResponsesTable.status, "analyzed"));
+    .where(
+      and(
+        eq(speakingResponsesTable.userId, userId),
+        eq(speakingResponsesTable.status, "analyzed"),
+      ),
+    );
   const evidenceCount = evidence.length;
 
-  const result = await synthesizeProfile();
+  const result = await synthesizeProfile(userId);
   const [existing] = await db
     .select()
     .from(speakingProfileTable)
-    .orderBy(asc(speakingProfileTable.id))
+    .where(eq(speakingProfileTable.userId, userId))
     .limit(1);
 
   const values = {
+    userId,
     dimensions: result?.dimensions ?? [],
     synthesis: result?.synthesis ?? null,
     primaryConflict: result?.primaryConflict ?? null,

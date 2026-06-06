@@ -61,6 +61,9 @@ export const speakingPromptsTable = pgTable("speaking_prompts", {
 
 export const speakingAttemptsTable = pgTable("speaking_attempts", {
   id: serial("id").primaryKey(),
+  // Clerk user id — the person who owns this attempt. Course content is shared,
+  // but every attempt (and everything under it) is private to one user.
+  userId: text("user_id").notNull(),
   assignmentId: integer("assignment_id")
     .notNull()
     .references(() => speakingAssignmentsTable.id, { onDelete: "cascade" }),
@@ -73,6 +76,9 @@ export const speakingAttemptsTable = pgTable("speaking_attempts", {
 
 export const speakingResponsesTable = pgTable("speaking_responses", {
   id: serial("id").primaryKey(),
+  // Denormalized owner id (also derivable via attempt) so per-user reads of
+  // responses — profile evidence, progress — can filter without a join.
+  userId: text("user_id").notNull(),
   attemptId: integer("attempt_id")
     .notNull()
     .references(() => speakingAttemptsTable.id, { onDelete: "cascade" }),
@@ -103,6 +109,8 @@ export const speakingResponsesTable = pgTable("speaking_responses", {
 // path token `db:<token>` in recording_object_path.
 export const speakingRecordingsTable = pgTable("speaking_recordings", {
   id: serial("id").primaryKey(),
+  // Owner id — checked on playback so one user can never fetch another's audio.
+  userId: text("user_id").notNull(),
   token: text("token").notNull().unique(),
   mimeType: text("mime_type").notNull(),
   byteSize: integer("byte_size").notNull(),
@@ -112,9 +120,11 @@ export const speakingRecordingsTable = pgTable("speaking_recordings", {
     .defaultNow(),
 });
 
-// Single-user cumulative self-knowledge profile, rebuilt as answers accrue.
+// Per-user cumulative self-knowledge profile, rebuilt as that user's answers
+// accrue. One row per user (userId unique).
 export const speakingProfileTable = pgTable("speaking_profile", {
   id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().unique(),
   dimensions: jsonb("dimensions"), // Array<{ key, label, reading }>
   synthesis: text("synthesis"),
   primaryConflict: text("primary_conflict"),
