@@ -41,7 +41,7 @@ export default function LectureView() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
       <Link href={`/units/${lecture.unitNumber}`}>
         <Button variant="ghost" className="mb-6 pl-0 hover:bg-transparent hover:text-primary">
           <ArrowLeft className="w-4 h-4 mr-2" />

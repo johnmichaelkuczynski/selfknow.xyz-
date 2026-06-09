@@ -10,6 +10,10 @@ export function Layout({ children }: { children: ReactNode }) {
   const { user } = useUser();
   const { signOut } = useClerk();
 
+  // The lecture page runs a side-by-side lecture + tutor layout, so it gets a
+  // much wider content area than the default reading-width pages.
+  const wideLayout = location.startsWith("/lectures/");
+
   const navItems = [
     { href: "/", label: "Course", icon: LayoutDashboard },
     { href: "/attempts", label: "Reflections", icon: Mic2 },
@@ -87,7 +91,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 bg-background">
         <div className="flex-1 overflow-auto p-4 md:p-8">
-          <div className="max-w-5xl mx-auto">
+          <div className={`${wideLayout ? "max-w-[1700px]" : "max-w-5xl"} mx-auto`}>
             {children}
           </div>
         </div>
