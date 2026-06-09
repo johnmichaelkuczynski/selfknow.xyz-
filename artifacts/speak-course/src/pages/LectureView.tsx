@@ -41,17 +41,17 @@ export default function LectureView() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="max-w-7xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
       <Link href={`/units/${lecture.unitNumber}`}>
         <Button variant="ghost" className="mb-6 pl-0 hover:bg-transparent hover:text-primary">
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Unit {lecture.unitNumber}
         </Button>
       </Link>
-      
-      <div className="mb-10">
+
+      <div className="mb-8">
         <div className="text-sm font-mono text-muted-foreground mb-3">{lecture.code}</div>
-        <h1 className="text-4xl font-serif font-bold text-foreground leading-tight">
+        <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground leading-tight">
           {lecture.title}
         </h1>
         {lecture.unitTitle && (
@@ -59,11 +59,17 @@ export default function LectureView() {
         )}
       </div>
 
-      <div className="bg-card border rounded-lg p-6 md:p-10 shadow-sm text-lg leading-relaxed">
-        <MarkdownRenderer content={lecture.body} />
-      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-7">
+          <div className="bg-card border rounded-lg p-6 md:p-10 shadow-sm text-lg leading-relaxed">
+            <MarkdownRenderer content={lecture.body} />
+          </div>
+        </div>
 
-      <LectureTutor lectureId={lectureId} />
+        <div className="lg:col-span-5 lg:sticky lg:top-6">
+          <LectureTutor lectureId={lectureId} />
+        </div>
+      </div>
     </div>
   );
 }

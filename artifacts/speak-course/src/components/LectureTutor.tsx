@@ -69,7 +69,7 @@ export function LectureTutor({ lectureId }: LectureTutorProps) {
   }
 
   return (
-    <div className="mt-10 bg-card border rounded-lg shadow-sm overflow-hidden">
+    <div className="flex flex-col bg-card border rounded-lg shadow-sm overflow-hidden lg:h-[calc(100vh-7rem)]">
       <div className="border-b bg-muted/40 px-6 py-4 flex items-center gap-3">
         <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
           <MessageCircle className="w-5 h-5" />
@@ -85,7 +85,10 @@ export function LectureTutor({ lectureId }: LectureTutorProps) {
         </div>
       </div>
 
-      <div ref={scrollRef} className="max-h-[28rem] overflow-y-auto px-6 py-5">
+      <div
+        ref={scrollRef}
+        className="flex-1 min-h-[16rem] overflow-y-auto px-6 py-5"
+      >
         {messages.length === 0 && (
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
@@ -164,7 +167,7 @@ export function LectureTutor({ lectureId }: LectureTutorProps) {
         {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
       </div>
 
-      <div className="border-t bg-background px-4 py-3">
+      <div className="border-t bg-background px-4 py-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -181,17 +184,17 @@ export function LectureTutor({ lectureId }: LectureTutorProps) {
                 send(input);
               }
             }}
-            placeholder="Ask about a real moment from your own life…"
-            rows={1}
-            className="min-h-[2.75rem] max-h-40 resize-none"
+            placeholder="Ask about a real moment from your own life… (Shift+Enter for a new line)"
+            rows={4}
+            className="min-h-[7rem] max-h-64 resize-none text-base leading-relaxed"
           />
           <Button
             type="submit"
             size="icon"
             disabled={!input.trim() || tutor.isPending}
-            className="shrink-0 h-11 w-11"
+            className="shrink-0 h-12 w-12"
           >
-            <Send className="w-4 h-4" />
+            <Send className="w-5 h-5" />
           </Button>
         </form>
       </div>
