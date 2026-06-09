@@ -30,12 +30,27 @@ const STARTERS_SYSTEM = [
 
 const STARTER_COUNT = 4;
 
+function startersUserMessage(
+  lecture: LectureContext,
+  profileBlock: string,
+): string {
+  if (!profileBlock) return lectureBlock(lecture);
+  return [
+    lectureBlock(lecture),
+    "",
+    profileBlock,
+    "",
+    "Because you already know this student, AT LEAST TWO of the four questions MUST visibly build on what you know — pick up a pattern, tension, or specific thing they revealed in an earlier answer and turn it toward THIS lecture's theme, still demanding a concrete lived example. Do not flatter them or merely repeat what you know back to them; use it to dig somewhere new. The remaining questions can open fresh ground in this lecture's theme.",
+  ].join("\n");
+}
+
 async function generateStartersOnce(
   lecture: LectureContext,
+  profileBlock: string,
 ): Promise<string[]> {
   const parsed = await chatJson<{ questions?: unknown }>(
     STARTERS_SYSTEM,
-    lectureBlock(lecture),
+    startersUserMessage(lecture, profileBlock),
     FAST_MODEL,
   );
   return Array.isArray(parsed.questions)
@@ -54,10 +69,11 @@ async function generateStartersOnce(
  */
 export async function generateStarterQuestions(
   lecture: LectureContext,
+  profileBlock = "",
 ): Promise<string[]> {
-  let questions = await generateStartersOnce(lecture);
+  let questions = await generateStartersOnce(lecture, profileBlock);
   if (questions.length < STARTER_COUNT) {
-    questions = await generateStartersOnce(lecture);
+    questions = await generateStartersOnce(lecture, profileBlock);
   }
   if (questions.length < STARTER_COUNT) {
     throw new Error(
@@ -67,27 +83,41 @@ export async function generateStarterQuestions(
   return questions;
 }
 
-function tutorSystem(lecture: LectureContext): string {
-  return [
+function tutorSystem(lecture: LectureContext, profileBlock: string): string {
+  const lines = [
     "You are a perceptive, candid tutor inside a voice-based self-knowledge course called KnowThySelf.",
     "The student is reading the lecture below and wants to think out loud with you about it. Stay grounded in THIS lecture's ideas — connect your replies back to what it actually says.",
     "Your aim is self-knowledge, not information. Constantly steer the student toward the specifics of their OWN life: press for a real example, a particular person, an actual moment, a concrete feeling. When they stay abstract or general, gently pull them back to a lived instance.",
     "Be candid, not flattering. Name tension, contradiction, and blind spots honestly but kindly. Do not lecture at length, give generic advice, or diagnose mental illness. Speak directly to them as 'you'.",
     "Ask one sharp follow-up question more often than you give a tidy answer — the point is to help them dig, not to wrap things up. Keep replies short (a few sentences) and conversational.",
-    "",
-    lectureBlock(lecture),
-  ].join("\n");
+  ];
+  if (profileBlock) {
+    lines.push(
+      "",
+      "You also remember this student from their earlier answers in the course — a summary is below. Draw on it: when it's relevant, connect what they say now to a pattern, tension, or specific thing they revealed before, and let that memory shape your follow-up questions. Reference it naturally, as a tutor who has been paying attention — never list it back wholesale, and never invent memories beyond what is stated.",
+      "",
+      profileBlock,
+    );
+  }
+  lines.push("", lectureBlock(lecture));
+  return lines.join("\n");
 }
 
 /**
  * Produces the tutor's next reply given the lecture context and the running
- * conversation. Throws on any upstream failure so the route can return 502.
+ * conversation. When a profileBlock is supplied, the tutor draws on what the
+ * course has learned about the user. Throws on any upstream failure so the
+ * route can return 502.
  */
 export async function tutorReply(
   lecture: LectureContext,
   messages: ChatMessage[],
+  profileBlock = "",
 ): Promise<string> {
-  const reply = await chatConversation(tutorSystem(lecture), messages);
+  const reply = await chatConversation(
+    tutorSystem(lecture, profileBlock),
+    messages,
+  );
   if (!reply) {
     throw new Error("Tutor returned an empty reply");
   }

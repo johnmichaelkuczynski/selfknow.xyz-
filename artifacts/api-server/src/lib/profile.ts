@@ -163,6 +163,59 @@ export async function synthesizeProfile(
   return { dimensions, synthesis, primaryConflict };
 }
 
+export interface StoredProfile {
+  dimensions: ProfileDimension[];
+  synthesis: string | null;
+  primaryConflict: string | null;
+  evidenceCount: number;
+}
+
+/**
+ * Reads (does NOT recompute) a user's persisted cumulative profile. Returns
+ * null when the user has no profile row yet.
+ */
+export async function loadStoredProfile(
+  userId: string,
+): Promise<StoredProfile | null> {
+  const [row] = await db
+    .select()
+    .from(speakingProfileTable)
+    .where(eq(speakingProfileTable.userId, userId))
+    .limit(1);
+  if (!row) return null;
+  const dimensions = Array.isArray(row.dimensions)
+    ? (row.dimensions as ProfileDimension[]).filter(
+        (d) => d && typeof d.reading === "string" && d.reading.trim().length > 0,
+      )
+    : [];
+  return {
+    dimensions,
+    synthesis: row.synthesis?.trim() || null,
+    primaryConflict: row.primaryConflict?.trim() || null,
+    evidenceCount: row.evidenceCount,
+  };
+}
+
+/**
+ * Renders a stored profile into a compact prompt block so the tutor and starter
+ * generator can ground their questions in what the course already knows about
+ * the user. Returns "" when there is nothing substantive to draw on yet.
+ */
+export function profilePromptBlock(p: StoredProfile): string {
+  const body: string[] = [];
+  if (p.synthesis) body.push(`Portrait so far: ${p.synthesis}`);
+  if (p.dimensions.length) {
+    body.push("By dimension:");
+    for (const d of p.dimensions) body.push(`- ${d.label}: ${d.reading}`);
+  }
+  if (p.primaryConflict) body.push(`Their core conflict: ${p.primaryConflict}`);
+  if (body.length === 0) return "";
+  return [
+    `WHAT YOU ALREADY KNOW ABOUT THIS STUDENT (drawn from ${p.evidenceCount} of their earlier answers in this course):`,
+    ...body,
+  ].join("\n");
+}
+
 /**
  * Recomputes and persists one user's cumulative profile from their own analyzed
  * answers. Returns that user's evidence count.

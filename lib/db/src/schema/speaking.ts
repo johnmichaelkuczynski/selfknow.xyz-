@@ -6,6 +6,7 @@ import {
   timestamp,
   jsonb,
   customType,
+  unique,
 } from "drizzle-orm/pg-core";
 
 // Postgres BYTEA column — stores raw binary (e.g. recorded audio bytes).
@@ -136,6 +137,35 @@ export const speakingLectureStartersTable = pgTable(
       .notNull()
       .defaultNow(),
   },
+);
+
+// Per-user, profile-aware starter questions for a lecture's tutor chat. Unlike
+// speaking_lecture_starters (curriculum-shared), these embody what the course
+// has learned about THIS user from their earlier answers. Cached per
+// (userId, lectureId) and regenerated when the user's evidenceCount advances,
+// so the questions keep up with the evolving profile.
+export const speakingPersonalStartersTable = pgTable(
+  "speaking_personal_starters",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    lectureId: integer("lecture_id")
+      .notNull()
+      .references(() => speakingLecturesTable.id, { onDelete: "cascade" }),
+    questions: jsonb("questions").notNull(), // string[]
+    // The profile evidenceCount these were generated against; a change means
+    // the user has answered more and the starters should be regenerated.
+    evidenceCount: integer("evidence_count").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    userLecture: unique("speaking_personal_starters_user_lecture").on(
+      t.userId,
+      t.lectureId,
+    ),
+  }),
 );
 
 // Per-user cumulative self-knowledge profile, rebuilt as that user's answers

@@ -11,6 +11,7 @@ import {
   speakingResponsesTable,
   speakingRecordingsTable,
   speakingLectureStartersTable,
+  speakingPersonalStartersTable,
   speakingProfileTable,
 } from "@workspace/db";
 import {
@@ -32,7 +33,11 @@ import {
 } from "@workspace/api-zod";
 import { transcribeRecording } from "../lib/speech";
 import { analyzeResponse } from "../lib/analyze";
-import { rebuildProfile } from "../lib/profile";
+import {
+  rebuildProfile,
+  loadStoredProfile,
+  profilePromptBlock,
+} from "../lib/profile";
 import { generateStarterQuestions, tutorReply } from "../lib/tutor";
 
 const router: IRouter = Router();
@@ -292,6 +297,12 @@ router.get("/speaking/lectures/:lectureId", async (req, res): Promise<void> => {
   );
 });
 
+function toStringArray(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((q): q is string => typeof q === "string")
+    : [];
+}
+
 async function loadLectureContext(lectureId: number) {
   const [lecture] = await db
     .select()
@@ -321,15 +332,62 @@ router.get(
       return;
     }
 
+    const profile = await loadStoredProfile(req.userId!);
+    const profileBlock = profile ? profilePromptBlock(profile) : "";
+
+    // Once the course knows the user, give them starters that build on their
+    // earlier answers, cached per-user and refreshed as their profile grows.
+    if (profileBlock) {
+      const evidenceCount = profile!.evidenceCount;
+      const [pcached] = await db
+        .select()
+        .from(speakingPersonalStartersTable)
+        .where(
+          and(
+            eq(speakingPersonalStartersTable.userId, req.userId!),
+            eq(speakingPersonalStartersTable.lectureId, lectureId),
+          ),
+        );
+      const pcachedQuestions =
+        pcached && pcached.evidenceCount === evidenceCount
+          ? toStringArray(pcached.questions)
+          : [];
+      if (pcachedQuestions.length > 0) {
+        res.json(
+          GetLectureStartersResponse.parse({ questions: pcachedQuestions }),
+        );
+        return;
+      }
+
+      try {
+        const questions = await generateStarterQuestions(lecture, profileBlock);
+        await db
+          .insert(speakingPersonalStartersTable)
+          .values({ userId: req.userId!, lectureId, questions, evidenceCount })
+          .onConflictDoUpdate({
+            target: [
+              speakingPersonalStartersTable.userId,
+              speakingPersonalStartersTable.lectureId,
+            ],
+            set: { questions, evidenceCount, updatedAt: new Date() },
+          });
+        res.json(GetLectureStartersResponse.parse({ questions }));
+      } catch (err) {
+        req.log.error(
+          { err, lectureId },
+          "Personalized starter generation failed",
+        );
+        res.status(502).json({ error: "could not generate starter questions" });
+      }
+      return;
+    }
+
+    // No profile yet: fall back to the curriculum-shared, lecture-only starters.
     const [cached] = await db
       .select()
       .from(speakingLectureStartersTable)
       .where(eq(speakingLectureStartersTable.lectureId, lectureId));
-    const cachedQuestions = Array.isArray(cached?.questions)
-      ? (cached.questions as unknown[]).filter(
-          (q): q is string => typeof q === "string",
-        )
-      : [];
+    const cachedQuestions = toStringArray(cached?.questions);
     if (cachedQuestions.length > 0) {
       res.json(GetLectureStartersResponse.parse({ questions: cachedQuestions }));
       return;
@@ -386,8 +444,11 @@ router.post(
       return;
     }
 
+    const profile = await loadStoredProfile(req.userId!);
+    const profileBlock = profile ? profilePromptBlock(profile) : "";
+
     try {
-      const reply = await tutorReply(lecture, messages);
+      const reply = await tutorReply(lecture, messages, profileBlock);
       res.json(TutorChatResponse.parse({ reply }));
     } catch (err) {
       req.log.error({ err, lectureId }, "Tutor chat failed");
