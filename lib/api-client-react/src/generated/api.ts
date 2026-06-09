@@ -22,6 +22,7 @@ import type {
 import type {
   ErrorEnvelope,
   HealthStatus,
+  LectureStarters,
   SpeakingAssignment,
   SpeakingAttempt,
   SpeakingAttemptSummary,
@@ -32,6 +33,8 @@ import type {
   SpeakingResponse,
   SpeakingResponseInput,
   SpeakingUnit,
+  TutorReply,
+  TutorRequest,
   UploadUrlRequest,
   UploadUrlResponse
 } from './api.schemas';
@@ -355,6 +358,155 @@ export function useGetSpeakingLecture<TData = Awaited<ReturnType<typeof getSpeak
 
 
 
+
+export const getGetLectureStartersUrl = (lectureId: number,) => {
+
+
+
+
+  return `/api/speaking/lectures/${lectureId}/starters`
+}
+
+/**
+ * @summary Specific, autobiographical starter questions for a lecture's tutor chat
+ */
+export const getLectureStarters = async (lectureId: number, options?: RequestInit): Promise<LectureStarters> => {
+
+  return customFetch<LectureStarters>(getGetLectureStartersUrl(lectureId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLectureStartersQueryKey = (lectureId: number,) => {
+    return [
+    `/api/speaking/lectures/${lectureId}/starters`
+    ] as const;
+    }
+
+
+export const getGetLectureStartersQueryOptions = <TData = Awaited<ReturnType<typeof getLectureStarters>>, TError = ErrorType<ErrorEnvelope>>(lectureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLectureStarters>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLectureStartersQueryKey(lectureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLectureStarters>>> = ({ signal }) => getLectureStarters(lectureId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(lectureId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLectureStarters>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLectureStartersQueryResult = NonNullable<Awaited<ReturnType<typeof getLectureStarters>>>
+export type GetLectureStartersQueryError = ErrorType<ErrorEnvelope>
+
+
+/**
+ * @summary Specific, autobiographical starter questions for a lecture's tutor chat
+ */
+
+export function useGetLectureStarters<TData = Awaited<ReturnType<typeof getLectureStarters>>, TError = ErrorType<ErrorEnvelope>>(
+ lectureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLectureStarters>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLectureStartersQueryOptions(lectureId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getTutorChatUrl = (lectureId: number,) => {
+
+
+
+
+  return `/api/speaking/lectures/${lectureId}/tutor`
+}
+
+/**
+ * @summary Ask the AI tutor about a lecture, grounded in its content
+ */
+export const tutorChat = async (lectureId: number,
+    tutorRequest: TutorRequest, options?: RequestInit): Promise<TutorReply> => {
+
+  return customFetch<TutorReply>(getTutorChatUrl(lectureId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      tutorRequest,)
+  }
+);}
+
+
+
+
+export const getTutorChatMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tutorChat>>, TError,{lectureId: number;data: BodyType<TutorRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof tutorChat>>, TError,{lectureId: number;data: BodyType<TutorRequest>}, TContext> => {
+
+const mutationKey = ['tutorChat'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tutorChat>>, {lectureId: number;data: BodyType<TutorRequest>}> = (props) => {
+          const {lectureId,data} = props ?? {};
+
+          return  tutorChat(lectureId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TutorChatMutationResult = NonNullable<Awaited<ReturnType<typeof tutorChat>>>
+    export type TutorChatMutationBody = BodyType<TutorRequest>
+    export type TutorChatMutationError = ErrorType<ErrorEnvelope>
+
+    /**
+ * @summary Ask the AI tutor about a lecture, grounded in its content
+ */
+export const useTutorChat = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tutorChat>>, TError,{lectureId: number;data: BodyType<TutorRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof tutorChat>>,
+        TError,
+        {lectureId: number;data: BodyType<TutorRequest>},
+        TContext
+      > => {
+      return useMutation(getTutorChatMutationOptions(options));
+    }
 
 export const getGetSpeakingAssignmentUrl = (assignmentId: number,) => {
 

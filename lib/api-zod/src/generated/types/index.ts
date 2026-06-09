@@ -8,6 +8,7 @@
 
 export * from './errorEnvelope';
 export * from './healthStatus';
+export * from './lectureStarters';
 export * from './speakingActivityItem';
 export * from './speakingAssignment';
 export * from './speakingAssignmentKind';
@@ -39,5 +40,9 @@ export * from './speakingResponseStatus';
 export * from './speakingTopicProgress';
 export * from './speakingUnit';
 export * from './speakingUnitProgress';
+export * from './tutorMessage';
+export * from './tutorMessageRole';
+export * from './tutorReply';
+export * from './tutorRequest';
 export * from './uploadUrlRequest';
 export * from './uploadUrlResponse';

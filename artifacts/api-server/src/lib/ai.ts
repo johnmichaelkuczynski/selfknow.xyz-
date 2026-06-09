@@ -19,6 +19,28 @@ export async function chatText(
   return resp.choices[0]?.message?.content?.trim() ?? "";
 }
 
+export type ChatMessage = { role: "user" | "assistant"; content: string };
+
+/**
+ * Multi-turn chat completion. The system prompt frames the assistant; the
+ * caller passes the running conversation. Returns the assistant's reply text.
+ */
+export async function chatConversation(
+  system: string,
+  messages: ChatMessage[],
+  model: string = TEXT_MODEL,
+): Promise<string> {
+  const resp = await openai.chat.completions.create({
+    model,
+    max_completion_tokens: 4096,
+    messages: [
+      { role: "system", content: system },
+      ...messages.map((m) => ({ role: m.role, content: m.content })),
+    ],
+  });
+  return resp.choices[0]?.message?.content?.trim() ?? "";
+}
+
 export async function chatJson<T = unknown>(
   system: string,
   user: string,

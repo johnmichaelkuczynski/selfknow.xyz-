@@ -339,6 +339,31 @@ export interface SpeakingProfile {
   updatedAt: string | null;
 }
 
+export interface LectureStarters {
+  questions: string[];
+}
+
+export type TutorMessageRole = typeof TutorMessageRole[keyof typeof TutorMessageRole];
+
+
+export const TutorMessageRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export interface TutorMessage {
+  role: TutorMessageRole;
+  content: string;
+}
+
+export interface TutorRequest {
+  messages: TutorMessage[];
+}
+
+export interface TutorReply {
+  reply: string;
+}
+
 export interface HealthStatus {
   status: string;
 }

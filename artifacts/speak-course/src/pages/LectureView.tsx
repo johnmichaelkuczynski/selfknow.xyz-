@@ -2,6 +2,7 @@ import { useGetSpeakingLecture, getGetSpeakingLectureQueryKey } from "@workspace
 import { useRoute } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
+import { LectureTutor } from "@/components/LectureTutor";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
@@ -61,6 +62,8 @@ export default function LectureView() {
       <div className="bg-card border rounded-lg p-6 md:p-10 shadow-sm text-lg leading-relaxed">
         <MarkdownRenderer content={lecture.body} />
       </div>
+
+      <LectureTutor lectureId={lectureId} />
     </div>
   );
 }

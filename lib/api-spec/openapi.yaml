@@ -89,6 +89,78 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /speaking/lectures/{lectureId}/starters:
+    get:
+      operationId: getLectureStarters
+      tags: [ speaking ]
+      summary: Specific, autobiographical starter questions for a lecture's tutor chat
+      parameters:
+        - name: lectureId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LectureStarters"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "502":
+          description: Generation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /speaking/lectures/{lectureId}/tutor:
+    post:
+      operationId: tutorChat
+      tags: [ speaking ]
+      summary: Ask the AI tutor about a lecture, grounded in its content
+      parameters:
+        - name: lectureId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TutorRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TutorReply"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "502":
+          description: Tutor failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
   /speaking/assignments/{assignmentId}:
     get:
       operationId: getSpeakingAssignment
@@ -676,6 +748,38 @@ components:
         synthesis: { type: [ "string", "null" ] }
         primaryConflict: { type: [ "string", "null" ] }
         updatedAt: { type: [ "string", "null" ], format: date-time }
+
+    LectureStarters:
+      type: object
+      required: [ questions ]
+      properties:
+        questions:
+          type: array
+          items: { type: string }
+
+    TutorMessage:
+      type: object
+      required: [ role, content ]
+      properties:
+        role:
+          type: string
+          enum: [ user, assistant ]
+        content: { type: string }
+
+    TutorRequest:
+      type: object
+      required: [ messages ]
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/TutorMessage"
+
+    TutorReply:
+      type: object
+      required: [ reply ]
+      properties:
+        reply: { type: string }
 
     HealthStatus:
       type: object

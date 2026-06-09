@@ -120,6 +120,24 @@ export const speakingRecordingsTable = pgTable("speaking_recordings", {
     .defaultNow(),
 });
 
+// AI-generated starter questions for a lecture's tutor chat. Curriculum-derived
+// (shared across all users, so no userId) and cached here so the questions are
+// generated once per lecture and reused. One row per lecture (lectureId unique).
+export const speakingLectureStartersTable = pgTable(
+  "speaking_lecture_starters",
+  {
+    id: serial("id").primaryKey(),
+    lectureId: integer("lecture_id")
+      .notNull()
+      .unique()
+      .references(() => speakingLecturesTable.id, { onDelete: "cascade" }),
+    questions: jsonb("questions").notNull(), // string[]
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+);
+
 // Per-user cumulative self-knowledge profile, rebuilt as that user's answers
 // accrue. One row per user (userId unique).
 export const speakingProfileTable = pgTable("speaking_profile", {

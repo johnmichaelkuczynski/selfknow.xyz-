@@ -10,12 +10,16 @@ import {
   speakingAttemptsTable,
   speakingResponsesTable,
   speakingRecordingsTable,
+  speakingLectureStartersTable,
   speakingProfileTable,
 } from "@workspace/db";
 import {
   GetSpeakingOverviewResponse,
   GetSpeakingUnitResponse,
   GetSpeakingLectureResponse,
+  GetLectureStartersResponse,
+  TutorChatBody,
+  TutorChatResponse,
   GetSpeakingAssignmentResponse,
   StartSpeakingAttemptResponse,
   ListSpeakingAttemptsResponse,
@@ -29,6 +33,7 @@ import {
 import { transcribeRecording } from "../lib/speech";
 import { analyzeResponse } from "../lib/analyze";
 import { rebuildProfile } from "../lib/profile";
+import { generateStarterQuestions, tutorReply } from "../lib/tutor";
 
 const router: IRouter = Router();
 
@@ -286,6 +291,110 @@ router.get("/speaking/lectures/:lectureId", async (req, res): Promise<void> => {
     }),
   );
 });
+
+async function loadLectureContext(lectureId: number) {
+  const [lecture] = await db
+    .select()
+    .from(speakingLecturesTable)
+    .where(eq(speakingLecturesTable.id, lectureId));
+  if (!lecture) return null;
+  const meta = UNIT_TITLES[lecture.unitNumber];
+  return {
+    id: lecture.id,
+    title: lecture.title,
+    unitTitle: meta?.title ?? null,
+    body: lecture.body,
+  };
+}
+
+router.get(
+  "/speaking/lectures/:lectureId/starters",
+  async (req, res): Promise<void> => {
+    const lectureId = parseId(req.params.lectureId);
+    if (!Number.isFinite(lectureId)) {
+      res.status(404).json({ error: "lecture not found" });
+      return;
+    }
+    const lecture = await loadLectureContext(lectureId);
+    if (!lecture) {
+      res.status(404).json({ error: "lecture not found" });
+      return;
+    }
+
+    const [cached] = await db
+      .select()
+      .from(speakingLectureStartersTable)
+      .where(eq(speakingLectureStartersTable.lectureId, lectureId));
+    const cachedQuestions = Array.isArray(cached?.questions)
+      ? (cached.questions as unknown[]).filter(
+          (q): q is string => typeof q === "string",
+        )
+      : [];
+    if (cachedQuestions.length > 0) {
+      res.json(GetLectureStartersResponse.parse({ questions: cachedQuestions }));
+      return;
+    }
+
+    try {
+      const questions = await generateStarterQuestions(lecture);
+      await db
+        .insert(speakingLectureStartersTable)
+        .values({ lectureId, questions })
+        .onConflictDoUpdate({
+          target: speakingLectureStartersTable.lectureId,
+          set: { questions },
+        });
+      res.json(GetLectureStartersResponse.parse({ questions }));
+    } catch (err) {
+      req.log.error({ err, lectureId }, "Starter generation failed");
+      res.status(502).json({ error: "could not generate starter questions" });
+    }
+  },
+);
+
+router.post(
+  "/speaking/lectures/:lectureId/tutor",
+  async (req, res): Promise<void> => {
+    const lectureId = parseId(req.params.lectureId);
+    if (!Number.isFinite(lectureId)) {
+      res.status(404).json({ error: "lecture not found" });
+      return;
+    }
+
+    const parsedBody = TutorChatBody.safeParse(req.body);
+    if (!parsedBody.success) {
+      res.status(400).json({ error: "invalid request body" });
+      return;
+    }
+    const messages = parsedBody.data.messages;
+    if (messages.length === 0) {
+      res.status(400).json({ error: "messages cannot be empty" });
+      return;
+    }
+    if (messages.some((m) => m.content.trim().length === 0)) {
+      res.status(400).json({ error: "messages cannot be empty" });
+      return;
+    }
+    if (messages[messages.length - 1]?.role !== "user") {
+      res.status(400).json({ error: "the last message must be from the user" });
+      return;
+    }
+
+    const lecture = await loadLectureContext(lectureId);
+    if (!lecture) {
+      res.status(404).json({ error: "lecture not found" });
+      return;
+    }
+
+    try {
+      const reply = await tutorReply(lecture, messages);
+      res.json(TutorChatResponse.parse({ reply }));
+    } catch (err) {
+      req.log.error({ err, lectureId }, "Tutor chat failed");
+      res.status(502).json({ error: "the tutor could not respond right now" });
+    }
+  },
+);
 
 router.get(
   "/speaking/assignments/:assignmentId",

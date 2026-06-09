@@ -96,6 +96,37 @@ export const GetSpeakingLectureResponse = zod.object({
 
 
 /**
+ * @summary Specific, autobiographical starter questions for a lecture's tutor chat
+ */
+export const GetLectureStartersParams = zod.object({
+  "lectureId": zod.coerce.number()
+})
+
+export const GetLectureStartersResponse = zod.object({
+  "questions": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Ask the AI tutor about a lecture, grounded in its content
+ */
+export const TutorChatParams = zod.object({
+  "lectureId": zod.coerce.number()
+})
+
+export const TutorChatBody = zod.object({
+  "messages": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string()
+}))
+})
+
+export const TutorChatResponse = zod.object({
+  "reply": zod.string()
+})
+
+
+/**
  * @summary Get an assignment with its prompts
  */
 export const GetSpeakingAssignmentParams = zod.object({
