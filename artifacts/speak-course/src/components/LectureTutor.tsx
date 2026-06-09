@@ -3,11 +3,24 @@ import {
   useGetLectureStarters,
   getGetLectureStartersQueryKey,
   useTutorChat,
+  useTutorChatVoice,
+  ApiError,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MessageCircle, Send, Sparkles } from "lucide-react";
+import {
+  MessageCircle,
+  Send,
+  Sparkles,
+  Mic,
+  Square,
+  X,
+  Loader2,
+  ChevronDown,
+} from "lucide-react";
+import { useMicRecorder, type MicRecording } from "@/hooks/useMicRecorder";
+import { cn } from "@/lib/utils";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -15,13 +28,46 @@ interface LectureTutorProps {
   lectureId: number;
 }
 
+function formatTime(ms: number): string {
+  const total = Math.floor(ms / 1000);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+}
+
+// Pull the server's structured error message ({ error: string }) off an
+// ApiError so users see the real reason (e.g. "couldn't make out any words")
+// instead of a generic fallback.
+function apiErrorMessage(err: unknown): string | null {
+  if (
+    err instanceof ApiError &&
+    err.data &&
+    typeof err.data === "object" &&
+    "error" in err.data
+  ) {
+    const message = (err.data as { error?: unknown }).error;
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return null;
+}
+
 export function LectureTutor({ lectureId }: LectureTutorProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [showStarters, setShowStarters] = useState(true);
+  const [voiceBusy, setVoiceBusy] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // Always read the freshest message list inside the recorder callback, which
+  // is invoked asynchronously after the recording stops.
+  const messagesRef = useRef<Message[]>(messages);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
   const tutor = useTutorChat();
+  const voiceTutor = useTutorChatVoice();
 
   const {
     data: starters,
@@ -39,11 +85,13 @@ export function LectureTutor({ lectureId }: LectureTutorProps) {
       top: scrollRef.current.scrollHeight,
       behavior: "smooth",
     });
-  }, [messages, tutor.isPending]);
+  }, [messages, tutor.isPending, voiceBusy]);
+
+  const busy = tutor.isPending || voiceBusy;
 
   async function send(text: string) {
     const content = text.trim();
-    if (!content || tutor.isPending) return;
+    if (!content || busy) return;
 
     setError(null);
     const nextMessages: Message[] = [...messages, { role: "user", content }];
@@ -68,6 +116,56 @@ export function LectureTutor({ lectureId }: LectureTutorProps) {
     }
   }
 
+  async function sendVoice(recording: MicRecording) {
+    if (busy) return;
+    setError(null);
+    setVoiceBusy(true);
+
+    const history = messagesRef.current;
+    try {
+      // 1. Store the raw audio bytes in our API (returns a db:<token> path).
+      const base = import.meta.env.BASE_URL;
+      const contentType = recording.blob.type || "audio/webm";
+      const uploadRes = await fetch(`${base}api/speaking/recordings`, {
+        method: "POST",
+        body: recording.blob,
+        headers: { "Content-Type": contentType },
+      });
+      if (!uploadRes.ok) {
+        throw new Error("upload failed");
+      }
+      const { recordingObjectPath } = (await uploadRes.json()) as {
+        recordingObjectPath: string;
+      };
+
+      // 2. Transcribe + tone-aware reply in one round trip.
+      const res = await voiceTutor.mutateAsync({
+        lectureId,
+        data: { messages: history, recordingObjectPath },
+      });
+
+      setMessages([
+        ...history,
+        { role: "user", content: res.transcript },
+        { role: "assistant", content: res.reply },
+      ]);
+    } catch (err) {
+      setError(
+        apiErrorMessage(err) ??
+          "Couldn't process that recording. Try speaking again in a moment.",
+      );
+    } finally {
+      setVoiceBusy(false);
+    }
+  }
+
+  const recorder = useMicRecorder(sendVoice);
+
+  const recorderError = recorder.error;
+  useEffect(() => {
+    if (recorderError) setError(recorderError);
+  }, [recorderError]);
+
   return (
     <div className="flex flex-col bg-card border rounded-lg shadow-sm overflow-hidden lg:h-[calc(100vh-7rem)]">
       <div className="border-b bg-muted/40 px-6 py-4 flex items-center gap-3">
@@ -79,52 +177,63 @@ export function LectureTutor({ lectureId }: LectureTutorProps) {
             Think it through with your tutor
           </h2>
           <p className="text-sm text-muted-foreground">
-            Bounce ideas off the tutor as you read. It will keep pulling you back
-            to the specifics of your own life.
+            Type or speak. The tutor reads what you say — and, out loud, how you
+            say it.
           </p>
         </div>
       </div>
 
-      <div
-        ref={scrollRef}
-        className="flex-1 min-h-[16rem] overflow-y-auto px-6 py-5"
-      >
+      <div ref={scrollRef} className="flex-1 min-h-[16rem] overflow-y-auto px-6 py-5">
         {messages.length === 0 && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Sparkles className="w-4 h-4 text-primary" />
-              Not sure where to start? Try one of these:
-            </div>
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={() => setShowStarters((s) => !s)}
+              className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-primary" />
+              Need a nudge?
+              <ChevronDown
+                className={cn(
+                  "w-3.5 h-3.5 transition-transform",
+                  showStarters ? "rotate-180" : "",
+                )}
+              />
+            </button>
 
-            {startersLoading && (
-              <div className="space-y-3">
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
-              </div>
-            )}
+            {showStarters && (
+              <>
+                {startersLoading && (
+                  <div className="space-y-2">
+                    <Skeleton className="h-9 w-full" />
+                    <Skeleton className="h-9 w-full" />
+                    <Skeleton className="h-9 w-full" />
+                  </div>
+                )}
 
-            {startersError && (
-              <p className="text-sm text-muted-foreground">
-                Starter questions aren't available right now — ask the tutor
-                anything about this lecture below.
-              </p>
-            )}
+                {startersError && (
+                  <p className="text-xs text-muted-foreground">
+                    Suggestions aren't available right now — just ask the tutor
+                    anything below.
+                  </p>
+                )}
 
-            {starters?.questions && starters.questions.length > 0 && (
-              <div className="grid gap-3">
-                {starters.questions.map((q, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => send(q)}
-                    disabled={tutor.isPending}
-                    className="text-left text-sm leading-relaxed rounded-lg border border-border bg-background px-4 py-3 transition-colors hover:border-primary hover:bg-primary/5 disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
+                {starters?.questions && starters.questions.length > 0 && (
+                  <div className="space-y-1.5">
+                    {starters.questions.map((q, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => send(q)}
+                        disabled={busy}
+                        className="block w-full text-left text-xs leading-relaxed text-muted-foreground rounded-md px-3 py-2 transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
@@ -149,18 +258,25 @@ export function LectureTutor({ lectureId }: LectureTutorProps) {
                 </div>
               </div>
             ))}
+          </div>
+        )}
 
-            {tutor.isPending && (
-              <div className="flex justify-start">
-                <div className="rounded-2xl rounded-bl-sm bg-muted text-muted-foreground px-4 py-2.5 text-sm">
-                  <span className="inline-flex gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce [animation-delay:-0.3s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce [animation-delay:-0.15s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce" />
-                  </span>
-                </div>
-              </div>
-            )}
+        {busy && (
+          <div className="flex justify-start mt-5">
+            <div className="rounded-2xl rounded-bl-sm bg-muted text-muted-foreground px-4 py-2.5 text-sm">
+              {voiceBusy ? (
+                <span className="inline-flex items-center gap-2">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  Listening to your recording…
+                </span>
+              ) : (
+                <span className="inline-flex gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce [animation-delay:-0.3s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce [animation-delay:-0.15s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce" />
+                </span>
+              )}
+            </div>
           </div>
         )}
 
@@ -168,35 +284,86 @@ export function LectureTutor({ lectureId }: LectureTutorProps) {
       </div>
 
       <div className="border-t bg-background px-4 py-4">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            send(input);
-          }}
-          className="flex items-end gap-2"
-        >
-          <Textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                send(input);
-              }
+        {recorder.isRecording ? (
+          <div className="flex items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-4">
+            <span className="relative flex h-3 w-3 shrink-0">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75" />
+              <span className="relative inline-flex h-3 w-3 rounded-full bg-destructive" />
+            </span>
+            <span className="text-sm font-medium text-foreground">
+              Recording your question…
+            </span>
+            <span className="font-mono text-sm text-muted-foreground">
+              {formatTime(recorder.durationMs)}
+            </span>
+            <div className="ml-auto flex items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-10 w-10 text-muted-foreground"
+                onClick={recorder.cancel}
+                aria-label="Discard recording"
+              >
+                <X className="w-5 h-5" />
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                className="h-12 w-12"
+                onClick={recorder.stop}
+                aria-label="Stop and send recording"
+              >
+                <Square className="w-5 h-5 fill-current" />
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(input);
             }}
-            placeholder="Ask about a real moment from your own life… (Shift+Enter for a new line)"
-            rows={4}
-            className="min-h-[7rem] max-h-64 resize-none text-base leading-relaxed"
-          />
-          <Button
-            type="submit"
-            size="icon"
-            disabled={!input.trim() || tutor.isPending}
-            className="shrink-0 h-12 w-12"
+            className="flex items-end gap-2"
           >
-            <Send className="w-5 h-5" />
-          </Button>
-        </form>
+            <Textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  send(input);
+                }
+              }}
+              placeholder="Type a question, or tap the mic to speak it aloud… (Shift+Enter for a new line)"
+              rows={5}
+              disabled={busy}
+              className="min-h-[8.5rem] max-h-72 resize-none text-base leading-relaxed"
+            />
+            <div className="flex flex-col gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                disabled={busy}
+                onClick={recorder.start}
+                className="shrink-0 h-12 w-12"
+                aria-label="Record your question"
+              >
+                <Mic className="w-5 h-5" />
+              </Button>
+              <Button
+                type="submit"
+                size="icon"
+                disabled={!input.trim() || busy}
+                className="shrink-0 h-12 w-12"
+                aria-label="Send question"
+              >
+                <Send className="w-5 h-5" />
+              </Button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );

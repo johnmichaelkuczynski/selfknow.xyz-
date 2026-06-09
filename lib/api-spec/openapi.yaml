@@ -161,6 +161,48 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /speaking/lectures/{lectureId}/tutor/voice:
+    post:
+      operationId: tutorChatVoice
+      tags: [ speaking ]
+      summary: Ask the AI tutor a spoken question; transcribed and read for delivery tells
+      parameters:
+        - name: lectureId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TutorVoiceRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TutorVoiceReply"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "502":
+          description: Transcription or tutor failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
   /speaking/assignments/{assignmentId}:
     get:
       operationId: getSpeakingAssignment
@@ -779,6 +821,24 @@ components:
       type: object
       required: [ reply ]
       properties:
+        reply: { type: string }
+
+    TutorVoiceRequest:
+      type: object
+      required: [ messages, recordingObjectPath ]
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/TutorMessage"
+        recordingObjectPath:
+          type: string
+
+    TutorVoiceReply:
+      type: object
+      required: [ transcript, reply ]
+      properties:
+        transcript: { type: string }
         reply: { type: string }
 
     HealthStatus:

@@ -35,6 +35,8 @@ import type {
   SpeakingUnit,
   TutorReply,
   TutorRequest,
+  TutorVoiceReply,
+  TutorVoiceRequest,
   UploadUrlRequest,
   UploadUrlResponse
 } from './api.schemas';
@@ -506,6 +508,78 @@ export const useTutorChat = <TError = ErrorType<ErrorEnvelope>,
         TContext
       > => {
       return useMutation(getTutorChatMutationOptions(options));
+    }
+
+export const getTutorChatVoiceUrl = (lectureId: number,) => {
+
+
+
+
+  return `/api/speaking/lectures/${lectureId}/tutor/voice`
+}
+
+/**
+ * @summary Ask the AI tutor a spoken question; transcribed and read for delivery tells
+ */
+export const tutorChatVoice = async (lectureId: number,
+    tutorVoiceRequest: TutorVoiceRequest, options?: RequestInit): Promise<TutorVoiceReply> => {
+
+  return customFetch<TutorVoiceReply>(getTutorChatVoiceUrl(lectureId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      tutorVoiceRequest,)
+  }
+);}
+
+
+
+
+export const getTutorChatVoiceMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tutorChatVoice>>, TError,{lectureId: number;data: BodyType<TutorVoiceRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof tutorChatVoice>>, TError,{lectureId: number;data: BodyType<TutorVoiceRequest>}, TContext> => {
+
+const mutationKey = ['tutorChatVoice'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tutorChatVoice>>, {lectureId: number;data: BodyType<TutorVoiceRequest>}> = (props) => {
+          const {lectureId,data} = props ?? {};
+
+          return  tutorChatVoice(lectureId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TutorChatVoiceMutationResult = NonNullable<Awaited<ReturnType<typeof tutorChatVoice>>>
+    export type TutorChatVoiceMutationBody = BodyType<TutorVoiceRequest>
+    export type TutorChatVoiceMutationError = ErrorType<ErrorEnvelope>
+
+    /**
+ * @summary Ask the AI tutor a spoken question; transcribed and read for delivery tells
+ */
+export const useTutorChatVoice = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tutorChatVoice>>, TError,{lectureId: number;data: BodyType<TutorVoiceRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof tutorChatVoice>>,
+        TError,
+        {lectureId: number;data: BodyType<TutorVoiceRequest>},
+        TContext
+      > => {
+      return useMutation(getTutorChatVoiceMutationOptions(options));
     }
 
 export const getGetSpeakingAssignmentUrl = (assignmentId: number,) => {

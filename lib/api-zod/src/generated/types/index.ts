@@ -44,5 +44,7 @@ export * from './tutorMessage';
 export * from './tutorMessageRole';
 export * from './tutorReply';
 export * from './tutorRequest';
+export * from './tutorVoiceReply';
+export * from './tutorVoiceRequest';
 export * from './uploadUrlRequest';
 export * from './uploadUrlResponse';

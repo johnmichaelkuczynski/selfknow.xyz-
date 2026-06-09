@@ -127,6 +127,27 @@ export const TutorChatResponse = zod.object({
 
 
 /**
+ * @summary Ask the AI tutor a spoken question; transcribed and read for delivery tells
+ */
+export const TutorChatVoiceParams = zod.object({
+  "lectureId": zod.coerce.number()
+})
+
+export const TutorChatVoiceBody = zod.object({
+  "messages": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string()
+})),
+  "recordingObjectPath": zod.string()
+})
+
+export const TutorChatVoiceResponse = zod.object({
+  "transcript": zod.string(),
+  "reply": zod.string()
+})
+
+
+/**
  * @summary Get an assignment with its prompts
  */
 export const GetSpeakingAssignmentParams = zod.object({

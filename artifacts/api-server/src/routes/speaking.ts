@@ -21,6 +21,8 @@ import {
   GetLectureStartersResponse,
   TutorChatBody,
   TutorChatResponse,
+  TutorChatVoiceBody,
+  TutorChatVoiceResponse,
   GetSpeakingAssignmentResponse,
   StartSpeakingAttemptResponse,
   ListSpeakingAttemptsResponse,
@@ -452,6 +454,95 @@ router.post(
       res.json(TutorChatResponse.parse({ reply }));
     } catch (err) {
       req.log.error({ err, lectureId }, "Tutor chat failed");
+      res.status(502).json({ error: "the tutor could not respond right now" });
+    }
+  },
+);
+
+// Spoken tutor turn: the client sends prior chat history plus a recording of the
+// new question. We transcribe it, read its delivery as tells, and let the tutor
+// respond to BOTH what was said and how it was said. Fails loud (502) rather
+// than fabricating a transcript or reply.
+router.post(
+  "/speaking/lectures/:lectureId/tutor/voice",
+  async (req, res): Promise<void> => {
+    const lectureId = parseId(req.params.lectureId);
+    if (!Number.isFinite(lectureId)) {
+      res.status(404).json({ error: "lecture not found" });
+      return;
+    }
+
+    const parsedBody = TutorChatVoiceBody.safeParse(req.body);
+    if (!parsedBody.success) {
+      res.status(400).json({ error: "invalid request body" });
+      return;
+    }
+    const history = parsedBody.data.messages;
+    const recordingObjectPath = parsedBody.data.recordingObjectPath;
+    if (history.some((m) => m.content.trim().length === 0)) {
+      res.status(400).json({ error: "messages cannot be empty" });
+      return;
+    }
+
+    const lecture = await loadLectureContext(lectureId);
+    if (!lecture) {
+      res.status(404).json({ error: "lecture not found" });
+      return;
+    }
+
+    // Only accept recordings this app stored for this user (db:<token>). An
+    // arbitrary object-storage path is rejected so a caller can never point the
+    // transcriber at another user's audio.
+    if (!recordingObjectPath.startsWith("db:")) {
+      res.status(400).json({ error: "unsupported recording reference" });
+      return;
+    }
+    const token = recordingObjectPath.slice(3);
+    const [owned] = await db
+      .select({ id: speakingRecordingsTable.id })
+      .from(speakingRecordingsTable)
+      .where(
+        and(
+          eq(speakingRecordingsTable.token, token),
+          eq(speakingRecordingsTable.userId, req.userId!),
+        ),
+      );
+    if (!owned) {
+      res.status(404).json({ error: "recording not found" });
+      return;
+    }
+
+    let transcript: string;
+    let metrics;
+    try {
+      const result = await transcribeRecording(recordingObjectPath, req.userId!);
+      transcript = result.transcript.trim();
+      metrics = result.metrics;
+    } catch (err) {
+      req.log.error({ err, lectureId }, "Tutor voice transcription failed");
+      res
+        .status(502)
+        .json({ error: "we couldn't transcribe that recording right now" });
+      return;
+    }
+
+    if (transcript.length === 0) {
+      res
+        .status(400)
+        .json({ error: "we couldn't make out any words — try recording again" });
+      return;
+    }
+
+    const profile = await loadStoredProfile(req.userId!);
+    const profileBlock = profile ? profilePromptBlock(profile) : "";
+
+    const messages = [...history, { role: "user" as const, content: transcript }];
+
+    try {
+      const reply = await tutorReply(lecture, messages, profileBlock, metrics);
+      res.json(TutorChatVoiceResponse.parse({ transcript, reply }));
+    } catch (err) {
+      req.log.error({ err, lectureId }, "Tutor voice chat failed");
       res.status(502).json({ error: "the tutor could not respond right now" });
     }
   },

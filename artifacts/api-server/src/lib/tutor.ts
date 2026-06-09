@@ -1,9 +1,59 @@
 import { chatConversation, chatJson, FAST_MODEL, type ChatMessage } from "./ai";
+import type { SpeechMetrics } from "./speech";
 
 export interface LectureContext {
   title: string;
   unitTitle: string | null;
   body: string;
+}
+
+/**
+ * Translates raw delivery metrics into a short, human-readable block of "tells"
+ * the tutor can react to — how the answer was spoken, not just what was said.
+ * Deliberately qualitative: these are cues to interpret, never a score.
+ */
+function describeDelivery(metrics: SpeechMetrics): string {
+  const tells: string[] = [];
+
+  const wpm = Math.round(metrics.wordsPerMinute);
+  if (wpm > 0) {
+    const pace =
+      wpm > 170
+        ? "fast, rushed"
+        : wpm > 140
+          ? "brisk"
+          : wpm < 95
+            ? "slow, halting"
+            : "measured";
+    tells.push(`pace ~${wpm} words/min (${pace})`);
+  }
+
+  if (metrics.fillerCount > 0) {
+    tells.push(
+      `${metrics.fillerCount} filler word${metrics.fillerCount === 1 ? "" : "s"} (e.g. um, like, honestly) — ${
+        metrics.fillerRate >= 6 ? "frequent" : "occasional"
+      }`,
+    );
+  }
+
+  if (metrics.pauseCount > 0) {
+    const longest = (metrics.longestPauseMs / 1000).toFixed(1);
+    tells.push(
+      `${metrics.pauseCount} notable pause${metrics.pauseCount === 1 ? "" : "s"}, longest ~${longest}s`,
+    );
+  }
+
+  if (metrics.durationSeconds > 0) {
+    tells.push(`spoke for ~${Math.round(metrics.durationSeconds)}s`);
+  }
+
+  if (tells.length === 0) {
+    return "";
+  }
+
+  return ["DELIVERY (how they spoke this answer aloud):", ...tells.map((t) => `- ${t}`)].join(
+    "\n",
+  );
 }
 
 function lectureBlock(lecture: LectureContext): string {
@@ -83,7 +133,11 @@ export async function generateStarterQuestions(
   return questions;
 }
 
-function tutorSystem(lecture: LectureContext, profileBlock: string): string {
+function tutorSystem(
+  lecture: LectureContext,
+  profileBlock: string,
+  deliveryBlock: string,
+): string {
   const lines = [
     "You are a perceptive, candid tutor inside a voice-based self-knowledge course called KnowThySelf.",
     "The student is reading the lecture below and wants to think out loud with you about it. Stay grounded in THIS lecture's ideas — connect your replies back to what it actually says.",
@@ -99,6 +153,14 @@ function tutorSystem(lecture: LectureContext, profileBlock: string): string {
       profileBlock,
     );
   }
+  if (deliveryBlock) {
+    lines.push(
+      "",
+      "This last answer was SPOKEN ALOUD, and the metrics below describe HOW they delivered it. Treat these as tells, not a score: a rush, a long pause, a pile of fillers often mark where something is uncomfortable, uncertain, or rehearsed. When the delivery is genuinely notable, name what you noticed in plain language ('you slowed right down there', 'that came out fast') and tie it to what they said — then ask about it. If the delivery is unremarkable, ignore it and respond to the content. Never recite the raw numbers and never reduce them to a grade.",
+      "",
+      deliveryBlock,
+    );
+  }
   lines.push("", lectureBlock(lecture));
   return lines.join("\n");
 }
@@ -106,16 +168,19 @@ function tutorSystem(lecture: LectureContext, profileBlock: string): string {
 /**
  * Produces the tutor's next reply given the lecture context and the running
  * conversation. When a profileBlock is supplied, the tutor draws on what the
- * course has learned about the user. Throws on any upstream failure so the
- * route can return 502.
+ * course has learned about the user. When delivery metrics are supplied (the
+ * last turn was spoken), the tutor also reads how it was said. Throws on any
+ * upstream failure so the route can return 502.
  */
 export async function tutorReply(
   lecture: LectureContext,
   messages: ChatMessage[],
   profileBlock = "",
+  delivery?: SpeechMetrics,
 ): Promise<string> {
+  const deliveryBlock = delivery ? describeDelivery(delivery) : "";
   const reply = await chatConversation(
-    tutorSystem(lecture, profileBlock),
+    tutorSystem(lecture, profileBlock, deliveryBlock),
     messages,
   );
   if (!reply) {

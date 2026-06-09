@@ -364,6 +364,16 @@ export interface TutorReply {
   reply: string;
 }
 
+export interface TutorVoiceRequest {
+  messages: TutorMessage[];
+  recordingObjectPath: string;
+}
+
+export interface TutorVoiceReply {
+  transcript: string;
+  reply: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
