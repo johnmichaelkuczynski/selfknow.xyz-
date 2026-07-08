@@ -18,6 +18,19 @@ declare global {
   }
 }
 
+/** Must be awaited in index.ts before app.listen() */
+export async function ensureSessionTable(): Promise<void> {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS user_sessions (
+      sid  VARCHAR NOT NULL,
+      sess JSON    NOT NULL,
+      expire TIMESTAMP(6) NOT NULL,
+      CONSTRAINT session_pkey PRIMARY KEY (sid) NOT DEFERRABLE INITIALLY IMMEDIATE
+    );
+    CREATE INDEX IF NOT EXISTS idx_session_expire ON user_sessions (expire);
+  `);
+}
+
 export function setupAuth(app: Express) {
   // Strip invisible characters (non-breaking spaces, zero-width chars, BOM) and
   // surrounding whitespace that often sneak in when secrets are copy-pasted.
@@ -49,17 +62,8 @@ export function setupAuth(app: Express) {
   // Trust proxy for production (behind Replit's proxy)
   app.set('trust proxy', 1);
 
-  // Create the session table manually — connect-pg-simple's createTableIfMissing
-  // reads a bundled SQL file that esbuild doesn't copy, so we do it ourselves.
-  pool.query(`
-    CREATE TABLE IF NOT EXISTS user_sessions (
-      sid  VARCHAR NOT NULL COLLATE "default",
-      sess JSON    NOT NULL,
-      expire TIMESTAMP(6) NOT NULL,
-      CONSTRAINT session_pkey PRIMARY KEY (sid) NOT DEFERRABLE INITIALLY IMMEDIATE
-    ) WITH (OIDS=FALSE);
-    CREATE INDEX IF NOT EXISTS idx_session_expire ON user_sessions (expire);
-  `).catch((e: unknown) => console.error("Session table setup error:", e));
+  // Session table is created by ensureSessionTable() in index.ts (awaited
+  // before the server starts listening) — nothing to do here.
 
   const PgSession = connectPgSimple(session);
 
