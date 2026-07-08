@@ -6,8 +6,9 @@ export default function SignIn() {
   const error = new URLSearchParams(window.location.search).get("error");
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <div className="min-h-screen bg-background flex flex-col items-center pt-16 px-4">
       <div className="w-full max-w-sm space-y-8 text-center">
+
         <div className="flex flex-col items-center gap-3">
           <div className="flex items-center gap-2 font-serif text-3xl font-bold text-primary">
             <Mic2 className="w-9 h-9" />
@@ -18,31 +19,29 @@ export default function SignIn() {
           </p>
         </div>
 
-        <div className="bg-card border border-border rounded-2xl p-8 shadow-lg space-y-6">
-          <div className="space-y-2">
-            <h1 className="font-serif text-2xl font-bold text-foreground">
-              Begin with yourself
-            </h1>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Read each short lesson, then speak your honest answer out loud.
-              Every response is read back to you — candidly — and woven into a
-              cumulative portrait of who you are.
-            </p>
+        {error === "auth_failed" && (
+          <div className="rounded-lg bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">
+            Sign-in failed. Please try again.
           </div>
+        )}
 
-          {error === "auth_failed" && (
-            <div className="rounded-lg bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">
-              Sign-in failed. Please try again.
-            </div>
-          )}
+        <a
+          href={`${base}/auth/google`}
+          className="flex w-full items-center justify-center gap-3 rounded-lg border border-input bg-background px-4 py-3.5 text-base font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"
+        >
+          <GoogleIcon />
+          Continue with Google
+        </a>
 
-          <a
-            href={`${base}/auth/google`}
-            className="flex w-full items-center justify-center gap-3 rounded-lg border border-input bg-background px-4 py-3 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"
-          >
-            <GoogleIcon />
-            Continue with Google
-          </a>
+        <div className="space-y-2 pt-2">
+          <h2 className="font-serif text-xl font-bold text-foreground">
+            Begin with yourself
+          </h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Read each short lesson, then speak your honest answer out loud.
+            Every response is read back to you — candidly — and woven into a
+            cumulative portrait of who you are.
+          </p>
         </div>
 
         <p className="text-xs text-muted-foreground">
