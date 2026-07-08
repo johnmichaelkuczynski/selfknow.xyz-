@@ -49,13 +49,23 @@ export function setupAuth(app: Express) {
   // Trust proxy for production (behind Replit's proxy)
   app.set('trust proxy', 1);
 
-  // Database-backed session store using the shared DB pool
+  // Create the session table manually — connect-pg-simple's createTableIfMissing
+  // reads a bundled SQL file that esbuild doesn't copy, so we do it ourselves.
+  pool.query(`
+    CREATE TABLE IF NOT EXISTS user_sessions (
+      sid  VARCHAR NOT NULL COLLATE "default",
+      sess JSON    NOT NULL,
+      expire TIMESTAMP(6) NOT NULL,
+      CONSTRAINT session_pkey PRIMARY KEY (sid) NOT DEFERRABLE INITIALLY IMMEDIATE
+    ) WITH (OIDS=FALSE);
+    CREATE INDEX IF NOT EXISTS idx_session_expire ON user_sessions (expire);
+  `).catch((e: unknown) => console.error("Session table setup error:", e));
+
   const PgSession = connectPgSimple(session);
 
   const pgStore = new PgSession({
     pool,
     tableName: 'user_sessions',
-    createTableIfMissing: true,
     errorLog: console.error.bind(console, 'Session store error:'),
   });
 
@@ -241,6 +251,27 @@ export function setupAuth(app: Express) {
     app.get("/api/auth/google/callback", ...callbackHandler);
 
     console.log("Google OAuth configured. Callback URL:", getCallbackURL());
+  }
+
+  // DEV-ONLY: auto-authenticate every request as the admin user so the dev
+  // preview never shows the sign-in wall. Not registered in production.
+  if (process.env.NODE_ENV !== "production") {
+    const DEV_EMAIL = "johnmichaelkuczynski@gmail.com";
+    app.use((req, _res, next) => {
+      if (req.isAuthenticated()) { next(); return; }
+      storage.getUserByEmail(DEV_EMAIL)
+        .then((existing) => {
+          if (existing) return existing;
+          return storage.createUserWithGoogle({
+            username: "dev-admin",
+            googleId: "dev-bypass",
+            email: DEV_EMAIL,
+            displayName: "Dev Admin",
+          });
+        })
+        .then((user) => { req.login(user, (err) => next(err ?? undefined)); })
+        .catch(next);
+    });
   }
 
   app.get("/api/auth/user", (req, res) => {
