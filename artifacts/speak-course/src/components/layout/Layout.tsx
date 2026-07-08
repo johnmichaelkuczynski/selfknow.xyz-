@@ -1,11 +1,19 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Mic2, Activity, LayoutDashboard, Settings, UserCircle } from "lucide-react";
+import { Mic2, Activity, LayoutDashboard, Settings, UserCircle, LogOut } from "lucide-react";
+import type { AuthUser } from "@/hooks/useAuthUser";
+import { useQueryClient } from "@tanstack/react-query";
 
-const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-export function Layout({ children }: { children: ReactNode }) {
+interface LayoutProps {
+  children: ReactNode;
+  user: AuthUser;
+}
+
+export function Layout({ children, user }: LayoutProps) {
   const [location] = useLocation();
+  const qc = useQueryClient();
 
   const wideLayout = location.startsWith("/lectures/");
 
@@ -17,6 +25,14 @@ export function Layout({ children }: { children: ReactNode }) {
     { href: "/diagnostics", label: "Diagnostics", icon: Settings },
   ];
 
+  async function handleSignOut() {
+    await fetch(`${base}/api/auth/logout`, { method: "POST", credentials: "include" });
+    qc.clear();
+    window.location.href = base || "/";
+  }
+
+  const displayName = user.displayName || user.username || user.email || "Your account";
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
       <aside className="w-full md:w-64 bg-sidebar border-r border-sidebar-border flex-shrink-0 flex flex-col">
@@ -27,12 +43,16 @@ export function Layout({ children }: { children: ReactNode }) {
               KnowThySelf
             </div>
           </Link>
-          <p className="text-sm text-muted-foreground mt-1 font-medium tracking-wide">Voice-Powered Self-Knowledge</p>
+          <p className="text-sm text-muted-foreground mt-1 font-medium tracking-wide">
+            Voice-Powered Self-Knowledge
+          </p>
         </div>
 
         <nav className="flex-1 px-4 space-y-1">
           {navItems.map((item) => {
-            const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+            const isActive =
+              location === item.href ||
+              (item.href !== "/" && location.startsWith(item.href));
             return (
               <Link key={item.href} href={item.href}>
                 <div
@@ -50,10 +70,24 @@ export function Layout({ children }: { children: ReactNode }) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-sidebar-border mt-auto">
-          <p className="text-xs text-muted-foreground px-2">
-            {basePath ? basePath.replace(/^\//, "") : "KnowThySelf"}
-          </p>
+        <div className="p-4 border-t border-sidebar-border mt-auto space-y-1">
+          <div className="flex items-center gap-3 px-2 py-2">
+            <UserCircle className="w-8 h-8 text-muted-foreground flex-shrink-0" />
+            <div className="min-w-0">
+              <p className="text-sm font-medium truncate">{displayName}</p>
+              {user.email && (
+                <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+          >
+            <LogOut className="w-5 h-5" />
+            Sign out
+          </button>
         </div>
       </aside>
 
