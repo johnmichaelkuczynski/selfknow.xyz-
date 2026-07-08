@@ -1,41 +1,58 @@
 # 🪞 KnowThySelf — Voice-Powered Self-Knowledge
 
-**The Spoken-First Self-Inquiry Studio — A Four-Unit Course Where You Answer Honest Questions Out Loud and an AI Tells You Something True About Yourself**
+**A structured month of honest self-inquiry. You speak. AI listens — and tells you something true.**
 
 ---
 
-## 🧩 Overview
+## 🌱 What It Is
 
-KnowThySelf is a self-paced, single-user web course that walks one person through a structured month of self-inquiry — read, prompted, and interpreted by AI, with most answers performed **out loud**. Instead of typing tidy journal entries about who you wish you were, the user steps up to the mic, answers a probing question in their own voice, and gets a candid, perceptive reading of what the answer — and the *way* it was given — actually reveals.
+Most self-reflection tools let you write tidy answers about who you wish you were. KnowThySelf is different.
 
-Read the short lesson, sit with the prompt, record a spoken answer, and submit sessions, deep dives, and a capstone that are transcribed and **analyzed** by AI — read on both content **and** delivery, woven into a cumulative portrait that sharpens across the course and, at the capstone, names the one conflict the person is really trying to resolve. This is analysis, not grading — and a mirror, not a flatterer.
+You read a short lesson, sit with a question designed to unsettle you a little, and then answer it **out loud** — in your own voice, at your own pace. The AI doesn't grade you. It reads your answer — what you said *and* how you said it — and reflects something true back to you. Over four units and nine sessions, those reflections weave together into a cumulative portrait of who you actually are.
 
----
-
-## 🗂️ Monorepo Layout
-
-This is a pnpm workspace. The deployable artifacts:
-
-| Artifact | Slug | Role |
-| --- | --- | --- |
-| `@workspace/api-server` | `api-server` | Express API mounted at `/api`. Owns the DB, object storage, AssemblyAI transcription, OpenAI analysis, and diagnostics. |
-| `@workspace/speak-course` | `speak-course` | User-facing KnowThySelf web app — the actual course. Served at the root (`/`). |
-
-Shared contracts and libraries live in `lib/` (OpenAPI spec, generated hooks/validators, etc.). See `artifacts/speak-course/README.md` and `artifacts/speak-course/BLUEPRINT.md` for product and architecture detail.
-
-> Package names, slugs, table prefixes (`speaking_`), and route paths intentionally keep their original `speak*` names. Only the subject, behavior (grade → analyze), and branding changed.
+By the final capstone, it names the one core conflict you keep circling.
 
 ---
 
-## ⚙️ Key Technical Notes
+## 🗺️ How the Course Is Structured
 
-- **Spoken submission pipeline:** browser records with `MediaRecorder` → presigned upload URL → PUT to object storage → submit object path. Server transcribes via **AssemblyAI**, derives delivery metrics, and produces a candid reading via **OpenAI** (the shared `lib/ai.ts` `chatJson` helper) — then rebuilds the cumulative profile.
-- **Analysis, not grading:** there are no scores or letter grades. Each answer returns a `headline`, `interpretation`, and `observations[]`; the cumulative profile returns `dimensions`, a `synthesis`, and — after the capstone — a `primaryConflict`. Delivery metrics are read as *tells*, never as a score.
-- **Fail-loud reading:** if transcription or analysis fails, the response is stored as `failed` and the API returns **502** — never a fabricated interpretation.
-- **GPTZero is diagnostics-only** here (a connectivity check), not a per-submission detector — this is an intentional, documented scope decision, not a gap.
-- **Contract-first API:** one OpenAPI document is the source of truth; React Query hooks and Zod validators are generated from it.
-- **Backend-only keys:** all provider keys live on the server; the browser never sees them.
-- **Database:** external Postgres (Neon) via `DATABASE_URL`; schema is pushed there and the course is seeded idempotently on boot.
+The course runs across **four units**, each with lessons and a recorded session at the end:
+
+| Unit | Theme |
+|---|---|
+| **Unit 1** | The self you present — how you show up and why |
+| **Unit 2** | How you see the world — your lens, your assumptions |
+| **Unit 3** | What you want and what stops you |
+| **Unit 4** | The capstone — naming the central conflict |
+
+Each unit includes short readings to sit with before you record. There are no right answers.
+
+---
+
+## 🎙️ How a Session Works
+
+1. **Read** — a short, focused lesson that primes the question
+2. **Sit with it** — let the question land before you reach for an answer
+3. **Speak** — record your answer out loud (you can re-record as many times as you like)
+4. **Receive** — the AI reads back what your answer reveals, including how you said it
+5. **Continue** — each session deepens the portrait built from everything before it
+
+You also have an AI tutor on every lecture page — ask it anything, in text or by voice, and it responds knowing your history.
+
+---
+
+## 🪟 What You Get
+
+- **A candid reading after each session** — not praise, not a score, but a real interpretation
+- **A growing portrait across all nine sessions** — nine dimensions of how you move through the world
+- **A capstone conclusion** — the one conflict at the root of the patterns
+- **An AI tutor** — present on every lecture, aware of what you've shared, ready to go deeper
+
+---
+
+## 🔒 Your Privacy
+
+Every response is private to your account. Nothing is shared. The AI reads your delivery — pace, pauses, fillers — as tells, not as a grade. There is no leaderboard, no score, no comparison.
 
 ---
 
