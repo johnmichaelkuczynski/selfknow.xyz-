@@ -114,9 +114,10 @@ export function setupAuth(app: Express) {
 
   // --- Google OAuth 2.0 (optional login: the app itself is fully open) ---
   if (googleEnabled) {
-    // Callback path is /auth/google/callback to match the redirect URIs
-    // registered in the owner's Google Cloud Console OAuth client.
-    const CALLBACK_PATH = "/auth/google/callback";
+    // Callback path must be under /api so the Replit proxy routes it to
+    // this server (proxy only forwards /api/* — anything else goes to the
+    // static frontend and the OAuth flow silently dies).
+    const CALLBACK_PATH = "/api/auth/google/callback";
 
     const getCallbackURL = () => {
       if (process.env.NODE_ENV === "production") {
@@ -224,10 +225,10 @@ export function setupAuth(app: Express) {
         prompt: "select_account",
         callbackURL: getRequestCallbackURL(req),
       } as any)(req, res, next);
+    // Both routes are under /api so the proxy delivers them to this server.
     app.get("/api/auth/google", loginHandler);
-    app.get("/auth/google", loginHandler);
 
-    // Click 2 happens on Google; the callback lands the user inside the app
+    // Click 2: Google redirects back here after the user selects their account.
     const callbackHandler = [
       (req: any, res: any, next: any) =>
         passport.authenticate("google", {
@@ -235,7 +236,6 @@ export function setupAuth(app: Express) {
           callbackURL: getRequestCallbackURL(req),
         } as any)(req, res, next),
       (req: any, res: any) => {
-        // Record a login event on every successful sign-in
         (async () => {
           try {
             if (req.user) {
@@ -251,8 +251,6 @@ export function setupAuth(app: Express) {
       },
     ];
     app.get(CALLBACK_PATH, ...callbackHandler);
-    // Legacy alias in case the /api-prefixed URI is registered instead
-    app.get("/api/auth/google/callback", ...callbackHandler);
 
     console.log("Google OAuth configured. Callback URL:", getCallbackURL());
   }
