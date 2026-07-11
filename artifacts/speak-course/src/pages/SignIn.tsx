@@ -26,7 +26,7 @@ export default function SignIn() {
         )}
 
         <a
-          href={`${base}/auth/google`}
+          href={`${base}/api/auth/google`}
           className="flex w-full items-center justify-center gap-3 rounded-lg border border-input bg-background px-4 py-3.5 text-base font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"
         >
           <GoogleIcon />
