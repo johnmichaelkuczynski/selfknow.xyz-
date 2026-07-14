@@ -1,0 +1,31 @@
+kind = "video"
+previewPath = "/knowthyself-video/"
+title = "KnowThySelf — YouTube Marketing Video"
+version = "1.0.0"
+id = "artifacts/knowthyself-video"
+router = "path"
+
+[[integratedSkills]]
+name = "video-js"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/knowthyself-video/" ]
+localPort = 19454
+
+[services.development]
+run = "pnpm --filter @workspace/knowthyself-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/knowthyself-video", "run", "build" ]
+publicDir = "artifacts/knowthyself-video/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19454"
+BASE_PATH = "/knowthyself-video/"

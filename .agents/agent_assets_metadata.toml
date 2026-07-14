@@ -60,6 +60,12 @@ uri = "file://artifacts/speak-course-marketing/public/images/voice-wave.png"
 type = "image"
 title = "abstract sound wave"
 
+[[generated]]
+id = "GCyYT1svnTXdOWV1fYxHQ"
+uri = "file://artifacts/knowthyself-video/public/images/bg-texture.png"
+type = "image"
+title = "Dark textured background with amber"
+
 [[outputs]]
 id = "k9ub7M-_NtEMTP4gQFmL8"
 uri = "file://artifacts/qr-course-demo/public/audio/bg_music.mp3"
