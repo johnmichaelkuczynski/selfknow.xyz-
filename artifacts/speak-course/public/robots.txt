@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://knowthyself.replit.app/sitemap.xml

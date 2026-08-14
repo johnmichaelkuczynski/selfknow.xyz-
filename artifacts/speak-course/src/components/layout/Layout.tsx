@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Mic2, Activity, LayoutDashboard, Settings, UserCircle, LogOut } from "lucide-react";
+import { Mic2, Activity, LayoutDashboard, Settings, UserCircle, LogOut, LogIn } from "lucide-react";
 import type { AuthUser } from "@/hooks/useAuthUser";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -8,7 +8,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 interface LayoutProps {
   children: ReactNode;
-  user: AuthUser;
+  user?: AuthUser | null;
 }
 
 export function Layout({ children, user }: LayoutProps) {
@@ -31,7 +31,9 @@ export function Layout({ children, user }: LayoutProps) {
     window.location.href = base || "/";
   }
 
-  const displayName = user.displayName || user.username || user.email || "Your account";
+  const displayName = user
+    ? (user.displayName || user.username || user.email || "Your account")
+    : null;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
@@ -71,23 +73,35 @@ export function Layout({ children, user }: LayoutProps) {
         </nav>
 
         <div className="p-4 border-t border-sidebar-border mt-auto space-y-1">
-          <div className="flex items-center gap-3 px-2 py-2">
-            <UserCircle className="w-8 h-8 text-muted-foreground flex-shrink-0" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium truncate">{displayName}</p>
-              {user.email && (
-                <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
-          >
-            <LogOut className="w-5 h-5" />
-            Sign out
-          </button>
+          {user ? (
+            <>
+              <div className="flex items-center gap-3 px-2 py-2">
+                <UserCircle className="w-8 h-8 text-muted-foreground flex-shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium truncate">{displayName}</p>
+                  {user.email && (
+                    <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+              >
+                <LogOut className="w-5 h-5" />
+                Sign out
+              </button>
+            </>
+          ) : (
+            <a
+              href={`${base}/api/auth/google`}
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+            >
+              <LogIn className="w-5 h-5" />
+              Sign in with Google
+            </a>
+          )}
         </div>
       </aside>
 

@@ -138,11 +138,25 @@ function serializeResponse(row: ResponseRow) {
   };
 }
 
-async function buildAssignmentSummary(a: AssignmentRow, userId: string) {
+async function buildAssignmentSummary(a: AssignmentRow, userId: string | null) {
   const prompts = await db
     .select({ mode: speakingPromptsTable.mode })
     .from(speakingPromptsTable)
     .where(eq(speakingPromptsTable.assignmentId, a.id));
+
+  if (!userId) {
+    return {
+      id: a.id,
+      kind: a.kind as "homework" | "test" | "capstone",
+      title: a.title,
+      unitNumber: a.unitNumber,
+      mode: assignmentMode(prompts),
+      promptCount: prompts.length,
+      status: "not_started" as const,
+      lastAttemptId: null,
+    };
+  }
+
   const attempts = await db
     .select()
     .from(speakingAttemptsTable)
@@ -173,7 +187,7 @@ async function buildAssignmentSummary(a: AssignmentRow, userId: string) {
   };
 }
 
-async function buildUnit(unitNumber: number, userId: string) {
+async function buildUnit(unitNumber: number, userId: string | null) {
   const lectures = await db
     .select({
       id: speakingLecturesTable.id,
@@ -235,7 +249,7 @@ async function serializeAttempt(attempt: AttemptRow) {
 }
 
 router.get("/speaking/overview", async (req, res) => {
-  const userId = req.userId!;
+  const userId = req.userId ?? null;
   const units = await Promise.all(
     [1, 2, 3, 4].map((n) => buildUnit(n, userId)),
   );
@@ -244,10 +258,12 @@ router.get("/speaking/overview", async (req, res) => {
     (s, u) => s + u.assignments.filter((a) => a.status === "submitted").length,
     0,
   );
-  const allAttempts = await db
-    .select()
-    .from(speakingAttemptsTable)
-    .where(eq(speakingAttemptsTable.userId, userId));
+  const allAttempts = userId
+    ? await db
+        .select()
+        .from(speakingAttemptsTable)
+        .where(eq(speakingAttemptsTable.userId, userId))
+    : [];
 
   res.json(
     GetSpeakingOverviewResponse.parse({
@@ -268,7 +284,7 @@ router.get("/speaking/units/:unitNumber", async (req, res): Promise<void> => {
     res.status(404).json({ error: "unit not found" });
     return;
   }
-  const unit = await buildUnit(unitNumber, req.userId!);
+  const unit = await buildUnit(unitNumber, req.userId ?? null);
   res.json(GetSpeakingUnitResponse.parse(unit));
 });
 
@@ -334,57 +350,60 @@ router.get(
       return;
     }
 
-    const profile = await loadStoredProfile(req.userId!);
-    const profileBlock = profile ? profilePromptBlock(profile) : "";
+    const userId = req.userId ?? null;
 
-    // Once the course knows the user, give them starters that build on their
-    // earlier answers, cached per-user and refreshed as their profile grows.
-    if (profileBlock) {
-      const evidenceCount = profile!.evidenceCount;
-      const [pcached] = await db
-        .select()
-        .from(speakingPersonalStartersTable)
-        .where(
-          and(
-            eq(speakingPersonalStartersTable.userId, req.userId!),
-            eq(speakingPersonalStartersTable.lectureId, lectureId),
-          ),
-        );
-      const pcachedQuestions =
-        pcached && pcached.evidenceCount === evidenceCount
-          ? toStringArray(pcached.questions)
-          : [];
-      if (pcachedQuestions.length > 0) {
-        res.json(
-          GetLectureStartersResponse.parse({ questions: pcachedQuestions }),
-        );
+    // Personalized starters only available when user is authenticated and has a profile.
+    if (userId) {
+      const profile = await loadStoredProfile(userId);
+      const profileBlock = profile ? profilePromptBlock(profile) : "";
+
+      if (profileBlock) {
+        const evidenceCount = profile!.evidenceCount;
+        const [pcached] = await db
+          .select()
+          .from(speakingPersonalStartersTable)
+          .where(
+            and(
+              eq(speakingPersonalStartersTable.userId, userId),
+              eq(speakingPersonalStartersTable.lectureId, lectureId),
+            ),
+          );
+        const pcachedQuestions =
+          pcached && pcached.evidenceCount === evidenceCount
+            ? toStringArray(pcached.questions)
+            : [];
+        if (pcachedQuestions.length > 0) {
+          res.json(
+            GetLectureStartersResponse.parse({ questions: pcachedQuestions }),
+          );
+          return;
+        }
+
+        try {
+          const questions = await generateStarterQuestions(lecture, profileBlock);
+          await db
+            .insert(speakingPersonalStartersTable)
+            .values({ userId, lectureId, questions, evidenceCount })
+            .onConflictDoUpdate({
+              target: [
+                speakingPersonalStartersTable.userId,
+                speakingPersonalStartersTable.lectureId,
+              ],
+              set: { questions, evidenceCount, updatedAt: new Date() },
+            });
+          res.json(GetLectureStartersResponse.parse({ questions }));
+        } catch (err) {
+          req.log.error(
+            { err, lectureId },
+            "Personalized starter generation failed",
+          );
+          res.status(502).json({ error: "could not generate starter questions" });
+        }
         return;
       }
-
-      try {
-        const questions = await generateStarterQuestions(lecture, profileBlock);
-        await db
-          .insert(speakingPersonalStartersTable)
-          .values({ userId: req.userId!, lectureId, questions, evidenceCount })
-          .onConflictDoUpdate({
-            target: [
-              speakingPersonalStartersTable.userId,
-              speakingPersonalStartersTable.lectureId,
-            ],
-            set: { questions, evidenceCount, updatedAt: new Date() },
-          });
-        res.json(GetLectureStartersResponse.parse({ questions }));
-      } catch (err) {
-        req.log.error(
-          { err, lectureId },
-          "Personalized starter generation failed",
-        );
-        res.status(502).json({ error: "could not generate starter questions" });
-      }
-      return;
     }
 
-    // No profile yet: fall back to the curriculum-shared, lecture-only starters.
+    // No profile or unauthenticated: fall back to curriculum-shared starters.
     const [cached] = await db
       .select()
       .from(speakingLectureStartersTable)
@@ -1062,6 +1081,117 @@ router.get("/speaking/profile", async (req, res) => {
       updatedAt: profile?.updatedAt ? profile.updatedAt.toISOString() : null,
     }),
   );
+});
+
+// ── Course download (public) ──────────────────────────────────────────────────
+// Returns the full curriculum as a plaintext file: all lectures in order plus
+// homework and exam prompts at the end of each unit.
+router.get("/course/download", async (_req, res): Promise<void> => {
+  try {
+    const topics = await db
+      .select()
+      .from(speakingTopicsTable)
+      .orderBy(asc(speakingTopicsTable.unitNumber), asc(speakingTopicsTable.position), asc(speakingTopicsTable.id));
+
+    const lectures = await db
+      .select()
+      .from(speakingLecturesTable)
+      .orderBy(asc(speakingLecturesTable.unitNumber), asc(speakingLecturesTable.position), asc(speakingLecturesTable.id));
+
+    const assignments = await db
+      .select()
+      .from(speakingAssignmentsTable)
+      .orderBy(asc(speakingAssignmentsTable.unitNumber), asc(speakingAssignmentsTable.position));
+
+    const prompts = await db
+      .select()
+      .from(speakingPromptsTable)
+      .orderBy(asc(speakingPromptsTable.assignmentId), asc(speakingPromptsTable.position));
+
+    const promptsByAssignment = new Map<number, typeof prompts>();
+    for (const p of prompts) {
+      const list = promptsByAssignment.get(p.assignmentId) ?? [];
+      list.push(p);
+      promptsByAssignment.set(p.assignmentId, list);
+    }
+
+    const lines: string[] = [
+      "KNOWTHYSELF — VOICE-POWERED SELF-KNOWLEDGE",
+      "A complete course in honest self-inquiry",
+      "https://knowthyself.replit.app/",
+      "",
+      "=".repeat(72),
+      "",
+    ];
+
+    let currentUnit = 0;
+    const lectureByTopicId = new Map(lectures.map((l) => [l.topicId, l]));
+
+    for (const topic of topics) {
+      if (topic.unitNumber !== currentUnit) {
+        currentUnit = topic.unitNumber;
+        const meta = UNIT_TITLES[currentUnit];
+        lines.push("");
+        lines.push("=".repeat(72));
+        lines.push(`UNIT ${currentUnit} — ${meta?.title?.replace(`Unit ${currentUnit} — `, "") ?? ""}`);
+        if (meta?.summary) lines.push(meta.summary);
+        lines.push("=".repeat(72));
+        lines.push("");
+      }
+
+      const lecture = lectureByTopicId.get(topic.id);
+      if (!lecture) continue;
+
+      lines.push(`LESSON ${topic.code}: ${topic.title}`);
+      lines.push("-".repeat(60));
+      lines.push(lecture.body.trim());
+      lines.push("");
+    }
+
+    // Assignments per unit
+    for (let u = 1; u <= 4; u++) {
+      const unitAssignments = assignments.filter((a) => a.unitNumber === u);
+      if (unitAssignments.length === 0) continue;
+
+      lines.push("");
+      lines.push("=".repeat(72));
+      lines.push(`UNIT ${u} — PRACTICE SESSIONS`);
+      lines.push("=".repeat(72));
+      lines.push("");
+
+      for (const assignment of unitAssignments) {
+        const kind = assignment.kind.charAt(0).toUpperCase() + assignment.kind.slice(1);
+        lines.push(`${kind.toUpperCase()}: ${assignment.title}`);
+        if (assignment.instructions) {
+          lines.push(assignment.instructions);
+        }
+        lines.push("");
+
+        const aPrompts = promptsByAssignment.get(assignment.id) ?? [];
+        for (let i = 0; i < aPrompts.length; i++) {
+          const p = aPrompts[i]!;
+          lines.push(`  Q${i + 1}. ${p.prompt}`);
+          if (p.guidance) lines.push(`     Guidance: ${p.guidance}`);
+          lines.push("");
+        }
+      }
+    }
+
+    lines.push("");
+    lines.push("=".repeat(72));
+    lines.push("END OF COURSE");
+    lines.push("KnowThySelf — Who are you, actually?");
+    lines.push("https://knowthyself.replit.app/");
+    lines.push("=".repeat(72));
+
+    const text = lines.join("\n");
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="knowthyself-course.txt"');
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.send(text);
+  } catch (err) {
+    res.status(500).json({ error: "could not generate download" });
+  }
 });
 
 export default router;
